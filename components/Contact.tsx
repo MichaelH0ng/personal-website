@@ -114,7 +114,7 @@ export default function Contact() {
                   {link.icon}
                 </div>
                 <div className="flex-1 min-w-0">
-                  <p className="text-xs text-green-300 mb-0.5 font-medium uppercase tracking-wider">{link.label}</p>
+                  <p className="text-sm text-green-300 mb-0.5 font-medium">{link.label}</p>
                   <p className="text-white group-hover:text-green-300 transition-colors font-semibold text-sm sm:text-base [overflow-wrap:anywhere]">
                     {link.value}
                   </p>

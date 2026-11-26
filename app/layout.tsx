@@ -47,6 +47,13 @@ export default function RootLayout({
       lang="en"
       className={`${poppins.variable} ${playfairDisplay.variable} h-full antialiased`}
     >
+      <head>
+        {/* The fade-in animations start every element hidden and wait for JavaScript.
+            Without JavaScript, show everything instead of a blank page. */}
+        <noscript>
+          <style>{`[style*="opacity:0"]{opacity:1!important;transform:none!important}`}</style>
+        </noscript>
+      </head>
       <body className="min-h-full flex flex-col">
         <a
           href="#main-content"
@@ -56,7 +63,7 @@ export default function RootLayout({
         </a>
         <ShaderBackground />
         <Navbar />
-        <main id="main-content" className="flex-1 pt-16 overflow-x-hidden">
+        <main id="main-content" className="flex-1 pt-16 overflow-x-clip">
           {children}
         </main>
         <Footer />

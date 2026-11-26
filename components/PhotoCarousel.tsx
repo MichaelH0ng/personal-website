@@ -27,7 +27,7 @@ export function PhotoCarousel({ photos }: { photos: string[] }) {
 
   return (
     <div className="mt-10">
-      <p className="text-xs font-semibold uppercase tracking-widest text-green-600 mb-4">
+      <p className="text-sm font-semibold text-green-300 mb-4">
         Photos
       </p>
       <div className="relative rounded-2xl overflow-hidden bg-gray-50 border border-gray-100 shadow-sm" style={{ aspectRatio: "16/9" }}>
@@ -49,10 +49,10 @@ export function PhotoCarousel({ photos }: { photos: string[] }) {
         {/* Left arrow */}
         <button
           onClick={prev}
-          className="absolute left-3 top-1/2 -translate-y-1/2 z-10 w-9 h-9 rounded-full bg-white/80 backdrop-blur-sm shadow-md flex items-center justify-center text-gray-700 hover:bg-white hover:text-green-600 transition-all"
+          className="absolute left-3 top-1/2 -translate-y-1/2 z-10 w-9 h-9 rounded-full bg-white/80 backdrop-blur-sm shadow-md flex items-center justify-center text-gray-700 hover:bg-white hover:text-green-600 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-green-400 focus-visible:ring-offset-2 focus-visible:ring-offset-black"
           aria-label="Previous photo"
         >
-          <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
             <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 19l-7-7 7-7" />
           </svg>
         </button>
@@ -60,10 +60,10 @@ export function PhotoCarousel({ photos }: { photos: string[] }) {
         {/* Right arrow */}
         <button
           onClick={next}
-          className="absolute right-3 top-1/2 -translate-y-1/2 z-10 w-9 h-9 rounded-full bg-white/80 backdrop-blur-sm shadow-md flex items-center justify-center text-gray-700 hover:bg-white hover:text-green-600 transition-all"
+          className="absolute right-3 top-1/2 -translate-y-1/2 z-10 w-9 h-9 rounded-full bg-white/80 backdrop-blur-sm shadow-md flex items-center justify-center text-gray-700 hover:bg-white hover:text-green-600 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-green-400 focus-visible:ring-offset-2 focus-visible:ring-offset-black"
           aria-label="Next photo"
         >
-          <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
             <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 5l7 7-7 7" />
           </svg>
         </button>
@@ -81,7 +81,9 @@ export function PhotoCarousel({ photos }: { photos: string[] }) {
             <button
               key={i}
               onClick={() => { setDirection(i > index ? 1 : -1); setIndex(i); }}
-              className={`w-1.5 h-1.5 rounded-full transition-colors ${i === index ? "bg-green-500" : "bg-gray-300"}`}
+              aria-label={`Show photo ${i + 1} of ${photos.length}`}
+              aria-current={i === index ? "true" : undefined}
+              className={`w-1.5 h-1.5 rounded-full transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-green-400 focus-visible:ring-offset-2 focus-visible:ring-offset-black ${i === index ? "bg-green-500" : "bg-gray-300"}`}
             />
           ))}
         </div>

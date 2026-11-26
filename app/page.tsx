@@ -54,7 +54,7 @@ const reveal = {
 } as const;
 
 const primaryBtn =
-  "inline-flex items-center gap-2 bg-green-500 hover:bg-green-400 active:scale-[0.97] text-black font-semibold text-sm px-5 py-3 rounded-xl transition-all duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-green-300 focus-visible:ring-offset-2 focus-visible:ring-offset-black";
+  "inline-flex items-center gap-2 bg-green-500 hover:bg-green-400 active:scale-[0.97] text-accent-ink font-semibold text-sm px-5 py-3 rounded-xl transition-[background-color,transform] duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-green-300 focus-visible:ring-offset-2 focus-visible:ring-offset-black";
 
 export default function Home() {
   const shouldReduceMotion = useReducedMotion() ?? false;
@@ -79,11 +79,10 @@ export default function Home() {
                 {/* Spinning ring */}
                 <div
                   aria-hidden="true"
-                  className="absolute rounded-full"
+                  className="headshot-ring absolute rounded-full"
                   style={{
                     width: "calc(100% + 12px)",
                     height: "calc(100% + 12px)",
-                    background: "conic-gradient(from 0deg, transparent 0%, rgba(255,255,255,0.9) 20%, white 35%, transparent 50%, rgba(255,255,255,0.6) 70%, white 85%, transparent 100%)",
                     animation: shouldReduceMotion ? "none" : "spin-ccw 3.5s linear infinite",
                   }}
                 />
@@ -115,9 +114,10 @@ export default function Home() {
                   initial={{ opacity: 0, y: 24 }} animate={{ opacity: 1, y: 0 }}
                   transition={{ duration: 0.5, delay: 0.15, ease: "easeOut" }}
                 >
-                  Hi, I&apos;m{" "}
+                  {/* Two lines, each set one way: the greeting in the body face, the name in the serif. */}
+                  <span className="block">Hi, I&apos;m</span>
                   <span
-                    className="bg-gradient-to-r from-green-300 to-green-400 bg-clip-text text-transparent italic pr-2 box-decoration-clone"
+                    className="block text-accent-soft italic pr-2"
                     style={{ fontFamily: "var(--font-playfair)" }}
                   >
                     <TypewriterName text={content.name} reduceMotion={shouldReduceMotion} />
@@ -144,10 +144,6 @@ export default function Home() {
           {/* Contact call to action */}
           <motion.section {...reveal} className="xl:flex-1">
             <GlassCard className="relative overflow-hidden h-full p-8 sm:p-10 xl:p-8 flex flex-col justify-center gap-6">
-              <div
-                aria-hidden="true"
-                className="pointer-events-none absolute -top-24 -left-24 h-64 w-64 rounded-full bg-green-500/15 blur-3xl"
-              />
               <div className="relative">
                 <h2 className="text-2xl sm:text-3xl font-bold text-white tracking-tight">Let&apos;s connect.</h2>
                 <p className="mt-2 text-muted max-w-lg">

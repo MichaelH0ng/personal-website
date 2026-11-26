@@ -8,7 +8,7 @@ import AudioPlayer from "@/components/AudioPlayer";
 function EmbedPlaceholder() {
   return (
     <div className="flex flex-col items-center justify-center gap-2 h-40 rounded-xl border border-dashed border-green-500/30 text-gray-500">
-      <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+      <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
         <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M9 19V6l12-3v13M9 19c0 1.105-1.343 2-3 2s-3-.895-3-2 1.343-2 3-2 3 .895 3 2zm12-3c0 1.105-1.343 2-3 2s-3-.895-3-2 1.343-2 3-2 3 .895 3 2zM9 10l12-3" />
       </svg>
       <span className="text-xs italic">Add an audio file, or a Spotify / SoundCloud / YouTube embed, here</span>
@@ -35,10 +35,10 @@ function ProjectCard({ project, i }: { project: Project; i: number }) {
       whileHover={{ y: -4, boxShadow: "0 12px 32px rgba(74,222,128,0.16)" }}
     >
       <div className="rounded-2xl border border-green-500/30 bg-black/95 backdrop-blur-md overflow-hidden">
-        <div className="h-1 bg-gradient-to-r from-green-600 to-green-400" />
+        <div className="h-1 bg-gradient-to-r from-green-600 to-green-400" aria-hidden="true" />
         <div className="p-6">
-          <p className="text-xs font-semibold uppercase tracking-widest text-green-400/70 mb-1">{project.type}</p>
-          <h3 className="text-xl font-bold text-white mb-3">{project.title}</h3>
+          <h3 className="text-xl font-bold text-white">{project.title}</h3>
+          <p className="text-sm text-subtle mb-3">{project.type}</p>
 
           {project.audioSrc ? (
             <AudioPlayer src={project.audioSrc} title={project.title} />
@@ -67,7 +67,7 @@ function ProjectCard({ project, i }: { project: Project; i: number }) {
               className="mt-4 inline-flex items-center gap-2 text-green-400 text-sm font-medium hover:text-green-300 transition-colors"
             >
               Listen
-              <svg className="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <svg className="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 5l7 7-7 7" />
               </svg>
             </a>

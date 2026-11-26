@@ -4,7 +4,7 @@ import { useState } from "react";
 import { motion, AnimatePresence, useReducedMotion } from "framer-motion";
 import { content } from "@/config/content";
 import { cn } from "@/lib/utils";
-import { groupByOrg, isCurrent, rangeDuration, spanDuration } from "@/lib/experience";
+import { groupByOrg, isCurrent, rangeDuration, spanDuration, displayRange } from "@/lib/experience";
 import GlassCard from "@/components/GlassCard";
 import OrgLogo from "@/components/OrgLogo";
 
@@ -49,13 +49,13 @@ function Chevron({ isOpen }: { isOpen: boolean }) {
   );
 }
 
-/** "Feb. 2026 – Aug. 2026 · 7 mos". The duration depends on today's date for "Present" roles. */
+/** "Feb. 2026 to Aug. 2026 (7 mos)". The duration depends on today's date for "Present" roles. */
 function DateLine({ dates, showDuration = true, className }: { dates: string; showDuration?: boolean; className?: string }) {
   const duration = showDuration ? rangeDuration(dates) : "";
   return (
     <p className={cn("text-subtle text-xs mt-0.5", className)} suppressHydrationWarning>
-      {dates}
-      {duration && ` · ${duration}`}
+      {displayRange(dates)}
+      {duration && ` (${duration})`}
     </p>
   );
 }
@@ -200,7 +200,7 @@ function ExperienceGroup({
         <div className="flex-1 min-w-0">
           <h3 className="font-semibold text-white text-base">{org}</h3>
           <p className="text-muted text-sm" suppressHydrationWarning>
-            {roles.length} roles{span && ` · ${span}`}
+            {roles.length} roles{span && `, ${span}`}
           </p>
           <p className="text-subtle text-xs">{roles[0].location}</p>
         </div>
@@ -227,7 +227,7 @@ function ExperienceGroup({
                   className={cn(
                     "absolute left-1/2 -translate-x-1/2 -translate-y-1/2 w-3 h-3 rounded-full",
                     current
-                      ? "bg-green-400 shadow-[0_0_10px_2px_rgba(74,222,128,0.6)]"
+                      ? "bg-green-400 shadow-[0_0_10px_2px_var(--glow-strong)]"
                       : "bg-green-950 border-2 border-green-500/70",
                   )}
                   style={{ top: DOT_Y }}

@@ -1,8 +1,23 @@
+/* Hallmark · checked: 2026-11-25 · genre: atmospheric (inferred: music tech, dark animated canvas)
+ * floor: 0 FAIL (was 43) · reflex: 0 (was 5) · fixed: 2b, 4, 7b, 10a, 11, 19, 26a, 29, 33, 34, 38i, 48, 54, 62, 63, 67, F16 · structural: printed (1, 42, 58, 78)
+ * built: the project · redesign: polish · v2.0.0
+*/
+/* Hallmark · waive 29 · the headshot halo, the current-role dot, the haze behind Experience heads, the photo lightbox scrim · the Experience timeline dot marks the Present role, the haze keeps Experience headings readable, the scrim holds focus on an open photo */
 @import "tailwindcss";
 
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  /* Near-black with a hint of green. Shows if the animated background fails to draw, so light text stays readable. */
+  --background: #050a07;
+  --foreground: #ecf5ef;
+
+  /* Glow and overlay colours (green-400 and green-900 at set strengths). */
+  --glow-strong: rgb(74 222 128 / 0.6);
+  --glow-edge: rgb(74 222 128 / 0.5);
+  --glow-soft: rgb(74 222 128 / 0.18);
+  --overlay-green: rgb(20 83 45 / 0.72);
+  --ring-bright: rgb(255 255 255 / 0.9);
+  --ring-dim: rgb(255 255 255 / 0.6);
+  --ring-solid: #ffffff;
 }
 
 @theme inline {
@@ -14,16 +29,41 @@
   --color-subtle: #b0b7c3;  /* secondary labels, still readable on glass */
   --color-accent: #4ade80;  /* green-400 */
   --color-accent-soft: #86efac; /* green-300, for small green labels */
+  --color-accent-mid: #16a34a;  /* green-600 */
+  --color-accent-deep: #052e16; /* green-950 */
+  --color-accent-dark: #14532d; /* green-900 */
+  --color-accent-ink: #04120a;  /* text on a solid green button */
 }
 
 html {
   scroll-behavior: smooth;
+  overflow-x: clip;
+  scrollbar-color: var(--color-accent-dark) var(--background);
 }
 
 body {
+  overflow-x: clip;
   background: var(--background);
   color: var(--foreground);
   font-family: var(--font-poppins), sans-serif;
+  caret-color: var(--color-accent);
+}
+
+::selection {
+  background: var(--color-accent);
+  color: var(--background);
+}
+
+/* Nothing is disabled today; if a button ever is, it reads as unavailable. */
+button:disabled,
+[aria-disabled="true"] {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+/* The white ring that spins around the home page headshot. */
+.headshot-ring {
+  background: conic-gradient(from 0deg, transparent 0%, var(--ring-bright) 20%, var(--ring-solid) 35%, transparent 50%, var(--ring-dim) 70%, var(--ring-solid) 85%, transparent 100%);
 }
 
 @keyframes spin-ccw {

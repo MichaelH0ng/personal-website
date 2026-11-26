@@ -6,7 +6,7 @@ import { PhotoCarousel } from "@/components/PhotoCarousel";
 import GlassCard from "@/components/GlassCard";
 import { content } from "@/config/content";
 import { entrySlug } from "@/lib/slugs";
-import { orgInitials } from "@/lib/experience";
+import { displayRange, orgInitials } from "@/lib/experience";
 
 type Props = { params: Promise<{ slug: string }> };
 
@@ -94,7 +94,7 @@ export default async function ExperienceDetailPage({ params }: Props) {
           <svg className="w-4 h-4 transition-transform duration-150 group-hover:-translate-x-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
             <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 19l-7-7 7-7" />
           </svg>
-          Back to Experience
+          Back to {entry.section.toLowerCase()}
         </Link>
 
         <GlassCard className="overflow-hidden">
@@ -112,16 +112,15 @@ export default async function ExperienceDetailPage({ params }: Props) {
               </div>
 
               <div className="flex-1 min-w-0">
-                <p className="text-xs font-semibold uppercase tracking-widest text-green-300 mb-2">{entry.section}</p>
                 <h1 className="text-3xl md:text-4xl font-bold text-white mb-1">{entry.title}</h1>
                 <p className="text-xl text-muted mb-1">{entry.subtitle}</p>
-                <p className="text-subtle text-sm mb-8">{entry.dates} · {entry.location}</p>
+                <p className="text-subtle text-sm mb-8">{displayRange(entry.dates)}, {entry.location}</p>
 
                 {entry.stats.length > 0 && (
-                  <div className="flex flex-wrap gap-2 mb-8">
+                  <div className="flex flex-wrap gap-x-10 gap-y-5 mb-8 pt-6 border-t border-white/10">
                     {entry.stats.map((stat) => (
-                      <div key={stat.label} className="flex-1 min-w-[90px] bg-green-500/10 border border-green-500/25 rounded-xl p-3 text-center">
-                        <p className="text-xl font-bold text-green-300 leading-none">{stat.value}</p>
+                      <div key={stat.label}>
+                        <p className="text-2xl font-bold text-green-300 leading-none tabular-nums">{stat.value}</p>
                         <p className="text-xs text-muted mt-1 leading-tight">{stat.label}</p>
                       </div>
                     ))}

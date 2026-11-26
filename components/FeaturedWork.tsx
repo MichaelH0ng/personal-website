@@ -49,11 +49,6 @@ export default function FeaturedWork() {
             transition={{ duration: 0.5, delay: i * 0.06, ease: "easeOut" }}
           >
             <article className="relative flex flex-col h-full overflow-hidden rounded-2xl border border-green-500/30 bg-black/95 backdrop-blur-md p-4 xl:p-5">
-              {/* Soft green glow in the corner */}
-              <div
-                aria-hidden="true"
-                className="pointer-events-none absolute -top-20 -right-20 h-40 w-40 rounded-full bg-green-500/10 blur-3xl"
-              />
 
               <div className="flex items-center gap-3">
                 <Image

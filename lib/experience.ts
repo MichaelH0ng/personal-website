@@ -28,6 +28,11 @@ function formatMonths(total: number): string {
   return parts.join(" ");
 }
 
+/** A date range for display: "Feb. 2026 – Aug. 2026" becomes "Feb. 2026 to Aug. 2026". The data keeps its dash so parsing still works. */
+export function displayRange(dates: string): string {
+  return dates.replace(/\s+[–—-]\s+/, " to ");
+}
+
 /** Duration of a single date range like "Feb. 2026 – Aug. 2026". Empty string if it can't be parsed. */
 export function rangeDuration(dates: string, now = new Date()): string {
   return spanDuration([dates], now);

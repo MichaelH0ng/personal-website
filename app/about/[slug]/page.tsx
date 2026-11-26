@@ -40,13 +40,12 @@ export default async function InterestPage({ params }: Props) {
           <svg className="w-4 h-4 transition-transform duration-150 group-hover:-translate-x-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
             <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 19l-7-7 7-7" />
           </svg>
-          Back to About
+          Back to interests
         </Link>
 
         <GlassCard className="overflow-hidden mb-8">
           <div className="h-1 bg-green-600" aria-hidden="true" />
           <div className="p-8">
-            <p className="text-xs font-semibold uppercase tracking-widest text-green-300 mb-1">Interest</p>
             <h1 className="text-3xl sm:text-4xl font-bold text-white">{interest.name}</h1>
           </div>
         </GlassCard>
@@ -68,7 +67,7 @@ export default async function InterestPage({ params }: Props) {
                   alt={`${interest.name} photo ${i + 1}`}
                   fill
                   sizes="(min-width: 640px) 33vw, 50vw"
-                  className="object-cover hover:scale-105 transition-transform duration-300"
+                  className="object-cover"
                 />
               </div>
             ))}

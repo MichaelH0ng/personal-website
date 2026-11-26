@@ -42,25 +42,25 @@ const galleryItems = [
 const quickFacts = [
   {
     icon: (
-      <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+      <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
         <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z" />
         <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 11a3 3 0 11-6 0 3 3 0 016 0z" />
       </svg>
     ),
-    text: "Dublin, CA · San Francisco Bay Area",
+    text: "Dublin, CA (San Francisco Bay Area)",
   },
   {
     icon: (
-      <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+      <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
         <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 14l9-5-9-5-9 5 9 5z" />
         <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 14l6.16-3.422a12.083 12.083 0 01.665 6.479A11.952 11.952 0 0012 20.055a11.952 11.952 0 00-6.824-2.998 12.078 12.078 0 01.665-6.479L12 14z" />
       </svg>
     ),
-    text: "Cal Poly SLO · Business Administration + Music Minor",
+    text: "Cal Poly SLO, Business Administration + Music Minor",
   },
   {
     icon: (
-      <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+      <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
         <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 19V6l12-3v13M9 19c0 1.105-1.343 2-3 2s-3-.895-3-2 1.343-2 3-2 3 .895 3 2zm12-3c0 1.105-1.343 2-3 2s-3-.895-3-2 1.343-2 3-2 3 .895 3 2zM9 10l12-3" />
       </svg>
     ),
@@ -90,7 +90,7 @@ function TiltPhoto({ reduceMotion }: { reduceMotion: boolean }) {
             rotateX,
             rotateY,
             transformStyle: "preserve-3d",
-            background: "linear-gradient(135deg, #4ade80, #86efac, #16a34a, #4ade80, #86efac, #16a34a)",
+            background: "linear-gradient(135deg, var(--color-accent), var(--color-accent-soft), var(--color-accent-mid), var(--color-accent), var(--color-accent-soft), var(--color-accent-mid))",
             backgroundSize: "300% 300%",
             animation: reduceMotion ? "none" : "gradientShift 5s ease infinite",
           }}
@@ -139,7 +139,7 @@ export default function About() {
 
             {/* Highlights card */}
             <GlassCard className="flex-1 p-5">
-              <h2 className="text-xs font-semibold uppercase tracking-widest text-green-300 mb-4">Highlights</h2>
+              <h2 className="text-sm font-semibold text-green-300 mb-4">Highlights</h2>
               <ul className="flex flex-col gap-3">
                 {content.about.highlights.map((item, i) => (
                   <motion.li
@@ -189,7 +189,7 @@ export default function About() {
               {/* CTA */}
               <Link
                 href="/contact"
-                className="mt-6 inline-flex items-center gap-2 bg-gradient-to-r from-green-600 to-green-500 text-white font-medium px-6 py-3 rounded-xl shadow-sm hover:shadow-md hover:from-green-700 hover:to-green-600 active:scale-[0.97] transition-all duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-green-400 focus-visible:ring-offset-2 focus-visible:ring-offset-black"
+                className="mt-6 inline-flex items-center gap-2 bg-gradient-to-r from-green-600 to-green-500 text-white font-medium px-6 py-3 rounded-xl shadow-sm hover:shadow-md hover:from-green-700 hover:to-green-600 active:scale-[0.97] transition-[box-shadow,transform] duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-green-400 focus-visible:ring-offset-2 focus-visible:ring-offset-black"
               >
                 Get in Touch
                 <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">

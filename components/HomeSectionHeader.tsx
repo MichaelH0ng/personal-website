@@ -26,7 +26,7 @@ export default function HomeSectionHeader({ title, link }: Props) {
       {link && (
         <Link
           href={link.href}
-          className="group inline-flex items-center gap-2 whitespace-nowrap rounded-xl bg-green-500 hover:bg-green-400 active:scale-[0.97] px-5 py-3 text-sm font-semibold text-black transition-all duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-green-300 focus-visible:ring-offset-2 focus-visible:ring-offset-black"
+          className="group inline-flex items-center gap-2 whitespace-nowrap rounded-xl bg-green-500 hover:bg-green-400 active:scale-[0.97] px-5 py-3 text-sm font-semibold text-accent-ink transition-[background-color,transform] duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-green-300 focus-visible:ring-offset-2 focus-visible:ring-offset-black"
         >
           {link.label}
           <svg className="w-3.5 h-3.5 transition-transform group-hover:translate-x-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">

@@ -12,7 +12,7 @@ export const content = {
 
   /** Home page hero: the line shown above your name (also used on the link-preview image). */
   hero: {
-    eyebrow: "Business + Information Systems @ Cal Poly · Class of 2027",
+    eyebrow: "Business + Information Systems @ Cal Poly, Class of 2027",
   },
 
   about: {

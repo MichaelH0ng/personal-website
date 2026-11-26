@@ -1,0 +1,35 @@
+[
+ {
+  "mode": "redesign",
+  "depth": "polish",
+  "scope": "site",
+  "genre": "atmospheric",
+  "prompt": "personal portfolio for a Cal Poly business and information systems student aiming at music technology",
+  "waived": [
+   "29"
+  ],
+  "fixed": [
+   "2b",
+   "4",
+   "7b",
+   "10a",
+   "11",
+   "19",
+   "26a",
+   "26b",
+   "29",
+   "33",
+   "34",
+   "38i",
+   "41",
+   "48",
+   "54",
+   "62",
+   "63",
+   "67",
+   "F16",
+   "F23"
+  ],
+  "date": "2026-11-26"
+ }
+]

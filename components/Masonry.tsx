@@ -199,12 +199,21 @@ export default function Masonry({
         className={styles.list}
         style={{ height: containerHeight }}
       >
-        {grid.map((item) => (
+        {grid.map((item, i) => (
           <div
             key={item.id}
             data-masonry-key={item.id}
             className={styles.item}
+            role="button"
+            tabIndex={0}
+            aria-label={`Open photo ${i + 1} of ${grid.length}`}
             onClick={() => setLightboxImg(item.img)}
+            onKeyDown={(e) => {
+              if (e.key === "Enter" || e.key === " ") {
+                e.preventDefault();
+                setLightboxImg(item.img);
+              }
+            }}
             onMouseEnter={(e) => handleMouseEnter(e, item)}
             onMouseLeave={(e) => handleMouseLeave(e, item)}
           >
@@ -232,17 +241,17 @@ export default function Masonry({
             onClick={() => setLightboxImg(null)}
           >
             <button
-              className="absolute top-5 right-5 text-white/70 hover:text-white transition-colors"
+              className="absolute top-5 right-5 text-white/70 hover:text-white transition-colors rounded-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-green-400"
               onClick={() => setLightboxImg(null)}
               aria-label="Close"
             >
-              <svg className="w-8 h-8" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <svg className="w-8 h-8" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M6 18L18 6M6 6l12 12" />
               </svg>
             </button>
             <motion.img
               src={lightboxImg}
-              alt=""
+              alt="Enlarged photo from the gallery"
               className="max-w-full max-h-[90vh] rounded-xl object-contain shadow-2xl"
               initial={{ scale: 0.92, opacity: 0 }}
               animate={{ scale: 1, opacity: 1 }}
