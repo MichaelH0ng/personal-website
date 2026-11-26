@@ -8,6 +8,7 @@ import { cn } from "@/lib/utils";
 import { groupByOrg, isCurrent, rangeDuration, rangeMonths, spanDuration, displayRange } from "@/lib/experience";
 import { entrySlug } from "@/lib/slugs";
 import OrgLogo from "@/components/OrgLogo";
+import { cardSurface } from "@/components/GlassCard";
 import ExperienceTimeline from "@/components/ExperienceTimeline";
 
 type Stat = { value: string; label: string };
@@ -33,7 +34,8 @@ const firstYear = Math.floor(
 );
 
 // One solid surface per section (no glass), one primary button style, one outlined style.
-const panel = "rounded-2xl border border-rule bg-paper-2 px-6 py-10 sm:px-10 lg:px-14 lg:py-14";
+// Same surface as the home page panels; the timeline and the closing band override it on purpose.
+const panel = cn(cardSurface, "px-6 py-10 sm:px-10 lg:px-14 lg:py-14");
 const primaryBtn =
   "inline-flex items-center gap-2 rounded-xl bg-green-500 px-5 py-3 text-sm font-semibold text-accent-ink transition-[background-color,transform] duration-200 hover:bg-green-400 active:scale-[0.97] motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-green-300 focus-visible:ring-offset-2 focus-visible:ring-offset-paper";
 const secondaryBtn =
@@ -41,7 +43,7 @@ const secondaryBtn =
 const rowButton =
   "group grid w-full items-center gap-x-4 gap-y-1 rounded-xl px-3 text-left transition-colors duration-150 hover:bg-paper-3 active:bg-paper-3 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-green-400 focus-visible:ring-inset";
 const detailsLink =
-  "inline-flex rounded-sm text-sm font-medium text-green-300 underline decoration-green-300/40 underline-offset-4 transition-colors hover:text-white hover:decoration-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-green-400 focus-visible:ring-offset-2 focus-visible:ring-offset-paper-2";
+  "inline-flex rounded-sm text-sm font-medium text-green-300 underline decoration-green-300/40 underline-offset-4 transition-colors hover:text-white hover:decoration-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-green-400 focus-visible:ring-offset-2 focus-visible:ring-offset-black";
 
 const resumeIcon = (
   <svg className="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
@@ -221,7 +223,7 @@ function OrgTimeline({ org, roles, openKey, onToggle }: { org: string; roles: Ro
                 <span
                   className={cn(
                     "absolute left-1/2 top-6 h-3 w-3 -translate-x-1/2 -translate-y-1/2 rounded-full",
-                    current ? "bg-green-400" : "border-2 border-green-500/70 bg-paper-2",
+                    current ? "bg-green-400" : "border-2 border-green-500/70 bg-black",
                   )}
                 />
               </div>
