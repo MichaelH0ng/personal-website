@@ -95,10 +95,10 @@ function SectionHead({ title, line, id }: { title: string; line?: string; id: st
   );
 }
 
-/** The opened part of a row: the role's numbers set large, its bullets, and a link to its own page. */
-function Details({ role, id, inset = true }: { role: Role; id: string; inset?: boolean }) {
+/** The opened part of a row: the role's numbers set large, then its bullets. */
+function Details({ role, id }: { role: Role; id: string }) {
   return (
-    <div id={id} className={cn("pb-8 pt-2 pl-3", inset && "sm:pl-[4.75rem]")}>
+    <div id={id} className="px-3 pb-8 pt-2">
       {role.stats.length > 0 && (
         <dl className="mb-6 flex flex-wrap gap-y-4 divide-x divide-rule">
           {role.stats.map((s) => (
@@ -124,119 +124,146 @@ function Details({ role, id, inset = true }: { role: Role; id: string; inset?: b
   );
 }
 
-/** One row of the index: logo, role and org, dates, the role's lead number. The first row is set larger. */
-function IndexRow({ role, isOpen, onToggle, lead, compact }: { role: Role; isOpen: boolean; onToggle: () => void; lead?: boolean; compact?: boolean }) {
-  const panelId = `role-${role.slug}-panel`;
-  const top = role.stats[0];
-  const hasDetails = role.bullets.length > 0 || role.stats.length > 0;
+// Every row in Work and Leadership shares these columns, so titles, dates and figures line up down the page.
+const rowGrid = "md:grid-cols-[minmax(0,1fr)_17rem_9rem_auto] md:gap-x-8";
 
+/** The right-hand figure: the role's top number, or "Current role" when it has none. Hidden while the row is open. */
+function Figure({ role, isOpen }: { role: Role; isOpen: boolean }) {
+  const top = role.stats[0];
+  return (
+    <div className={cn("hidden text-right md:block", isOpen && "md:invisible")}>
+      {top ? (
+        <>
+          <p className="text-2xl font-bold leading-none text-green-300 tabular-nums">{top.value}</p>
+          <p className="mt-1 text-xs text-subtle">{top.label}</p>
+        </>
+      ) : (
+        isCurrent(role.dates) && <p className="text-sm font-medium text-green-300">Current role</p>
+      )}
+    </div>
+  );
+}
+
+/** Dates and place: under the title on phones, in their own column from md up. */
+function When({ role, showPlace }: { role: Role; showPlace: boolean }) {
+  return (
+    <div>
+      <DateLine dates={role.dates} className="md:whitespace-nowrap" />
+      {showPlace && <p className="text-sm text-subtle">{role.location}</p>}
+    </div>
+  );
+}
+
+/** One role: a button row (or a plain row when there is nothing to open) and its details. */
+function RoleRow({ role, isOpen, onToggle, head, showPlace }: { role: Role; isOpen: boolean; onToggle: () => void; head: React.ReactNode; showPlace: boolean }) {
+  const panelId = `role-${role.slug}-panel`;
+  const hasDetails = role.bullets.length > 0 || role.stats.length > 0;
   const cells = (
     <>
-      <OrgLogo src={role.logo} name={role.org} size={lead ? 56 : 44} />
       <div className="min-w-0">
-        <h3 className={cn("font-semibold leading-snug text-white", lead ? "text-title" : "text-lg")}>{role.title}</h3>
-        <p className="text-muted">{role.org}</p>
-        <div className={compact ? undefined : "md:hidden"}>
-          <DateLine dates={role.dates} />
-          <p className="text-sm text-subtle">{role.location}</p>
+        {head}
+        <div className="mt-1 md:hidden">
+          <When role={role} showPlace={showPlace} />
         </div>
       </div>
-      {!compact && (
-        <div className="hidden md:block">
-          <DateLine dates={role.dates} className="whitespace-nowrap" />
-          <p className="text-sm text-subtle">{role.location}</p>
-        </div>
-      )}
-      <div className={cn("hidden text-right", !compact && "md:block", isOpen && "md:invisible")}>
-        {!top && isCurrent(role.dates) && <p className="text-sm font-medium text-green-300">Current role</p>}
-        {top && (
-          <>
-            <p className={cn("font-bold leading-none text-green-300 tabular-nums", lead ? "text-3xl" : "text-2xl")}>{top.value}</p>
-            <p className="mt-1 text-xs text-subtle">{top.label}</p>
-          </>
-        )}
+      <div className="hidden md:block">
+        <When role={role} showPlace={showPlace} />
       </div>
+      <Figure role={role} isOpen={isOpen} />
     </>
   );
-  const grid = compact
-    ? "grid-cols-[auto_minmax(0,1fr)_auto]"
-    : "grid-cols-[auto_minmax(0,1fr)_auto] md:grid-cols-[auto_minmax(0,1fr)_17rem_9rem_auto] md:gap-x-8";
-
   return (
-    <li id={`role-${role.slug}`} className="scroll-mt-28 border-t border-rule first:border-t-0">
+    <>
       {hasDetails ? (
-        <button onClick={onToggle} aria-expanded={isOpen} aria-controls={panelId} className={cn(rowButton, grid, "active:bg-paper-3", lead ? "py-7" : "py-5")}>
+        <button onClick={onToggle} aria-expanded={isOpen} aria-controls={panelId} className={cn(rowButton, "grid-cols-[minmax(0,1fr)_auto] py-5 active:bg-paper-3", rowGrid)}>
           {cells}
           <Chevron isOpen={isOpen} />
         </button>
       ) : (
-        <div className={cn("grid items-center gap-x-4 gap-y-1 px-3", grid, "py-5")}>
+        <div className={cn("grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-4 gap-y-1 px-3 py-5", rowGrid)}>
           {cells}
           <span className="w-5" aria-hidden="true" />
         </div>
       )}
       {isOpen && hasDetails && <Details role={role} id={panelId} />}
+    </>
+  );
+}
+
+/** A role held at its own org: logo, title, org. */
+function SingleRole({ role, isOpen, onToggle }: { role: Role; isOpen: boolean; onToggle: () => void }) {
+  return (
+    <li id={`role-${role.slug}`} className="scroll-mt-28 border-t border-rule first:border-t-0">
+      <RoleRow
+        role={role}
+        isOpen={isOpen}
+        onToggle={onToggle}
+        showPlace
+        head={
+          <div className="flex items-center gap-4">
+            <OrgLogo src={role.logo} name={role.org} size={44} />
+            <div className="min-w-0">
+              <h3 className="text-lg font-semibold leading-snug text-white">{role.title}</h3>
+              <p className="text-muted">{role.org}</p>
+            </div>
+          </div>
+        }
+      />
     </li>
   );
 }
 
-/** Several roles at one org: the org once, then its roles on a rail, newest first as listed. */
-function OrgTimeline({ org, roles, openKey, onToggle }: { org: string; roles: Role[]; openKey: string | null; onToggle: (slug: string) => void }) {
+/** Several roles at one org: the org once, then each role on a rail, in the same columns as every other row. */
+function OrgGroup({ org, roles, openKey, onToggle }: { org: string; roles: Role[]; openKey: string | null; onToggle: (slug: string) => void }) {
   const span = spanDuration(roles.map((r) => r.dates));
   return (
-    <div>
-      <div className="flex items-center gap-4 px-3 pb-2">
+    <li className="border-t border-rule pt-5 first:border-t-0">
+      <div className="flex items-center gap-4 px-3">
         <OrgLogo src={roles[0].logo} name={org} size={44} />
         <div className="min-w-0">
           <h3 className="text-lg font-semibold leading-snug text-white">{org}</h3>
-          <p className="text-sm text-muted" suppressHydrationWarning>
-            {roles.length} roles{span && `, ${span}`}
+          <p className="text-muted" suppressHydrationWarning>
+            {roles.length} roles{span && `, ${span}`}, {roles[0].location}
           </p>
-          <p className="text-sm text-subtle">{roles[0].location}</p>
         </div>
       </div>
-      <ol>
-        {roles.map((role, i) => {
-          const isOpen = openKey === role.slug;
-          const panelId = `role-${role.slug}-panel`;
-          const current = isCurrent(role.dates);
-          const hasDetails = role.bullets.length > 0 || role.stats.length > 0;
-          const title = (
-            <div className="min-w-0 flex-1">
-              <h4 className="font-semibold leading-snug text-white">{role.title}</h4>
-              <DateLine dates={role.dates} />
-            </div>
-          );
-          return (
-            <li key={role.slug} id={`role-${role.slug}`} className="relative flex scroll-mt-28">
-              {/* The rail: a line through every role, a dot at each title; the current role's dot is filled */}
-              <div className="relative w-[3.25rem] flex-shrink-0" aria-hidden="true">
-                <span
-                  className={cn("absolute left-1/2 w-px -translate-x-1/2 bg-green-500/40", i === 0 ? "top-6 bottom-0" : i === roles.length - 1 ? "top-0 h-6" : "inset-y-0")}
-                />
-                <span
-                  className={cn(
-                    "absolute left-1/2 top-6 h-3 w-3 -translate-x-1/2 -translate-y-1/2 rounded-full",
-                    current ? "bg-green-400" : "border-2 border-green-500/70 bg-black",
-                  )}
-                />
-              </div>
-              <div className="min-w-0 flex-1">
-                {hasDetails ? (
-                  <button onClick={() => onToggle(role.slug)} aria-expanded={isOpen} aria-controls={panelId} className={cn(rowButton, "grid-cols-[minmax(0,1fr)_auto] py-3")}>
-                    {title}
-                    <Chevron isOpen={isOpen} />
-                  </button>
-                ) : (
-                  <div className="px-3 py-3">{title}</div>
-                )}
-                {isOpen && hasDetails && <Details role={role} id={panelId} inset={false} />}
-              </div>
-            </li>
-          );
-        })}
+      <ol className="ml-[2.125rem] border-l border-green-500/40 pl-[calc(1.625rem-1px)]">
+        {roles.map((role) => (
+          <li key={role.slug} id={`role-${role.slug}`} className="relative scroll-mt-28">
+            {/* The rail's dot, on the line beside the title; filled for a current role */}
+            <span
+              className={cn(
+                "absolute -left-[calc(1.625rem-1px)] top-8 h-3 w-3 -translate-x-1/2 -translate-y-1/2 rounded-full",
+                isCurrent(role.dates) ? "bg-green-400" : "border-2 border-green-500/70 bg-black",
+              )}
+              aria-hidden="true"
+            />
+            <RoleRow
+              role={role}
+              isOpen={openKey === role.slug}
+              onToggle={() => onToggle(role.slug)}
+              showPlace={false}
+              head={<h4 className="text-lg font-semibold leading-snug text-white">{role.title}</h4>}
+            />
+          </li>
+        ))}
       </ol>
-    </div>
+    </li>
+  );
+}
+
+/** A section's roles: single roles as rows, repeat orgs as groups. */
+function RoleIndex({ groups, openKey, onToggle }: { groups: { org: string; items: Role[] }[]; openKey: string | null; onToggle: (slug: string) => void }) {
+  return (
+    <ul className="-mx-3">
+      {groups.map((g) =>
+        g.items.length > 1 ? (
+          <OrgGroup key={g.org} org={g.org} roles={g.items} openKey={openKey} onToggle={onToggle} />
+        ) : (
+          <SingleRole key={g.items[0].slug} role={g.items[0]} isOpen={openKey === g.items[0].slug} onToggle={() => onToggle(g.items[0].slug)} />
+        ),
+      )}
+    </ul>
   );
 }
 
@@ -263,7 +290,6 @@ export default function Experience() {
 
   const workGroups = groupByOrg(workRoles, (r) => r.org);
   const leadGroups = groupByOrg(leadershipRoles, (r) => r.org).sort((a, b) => b.items.length - a.items.length);
-  const [leadLeft, ...leadRest] = leadGroups;
   const educationRows = education.bullets
     .filter((b) => !/^gpa\b/i.test(b))
     .map((b) => {
@@ -345,51 +371,16 @@ export default function Experience() {
         </div>
       </section>
 
-      {/* 4. Work (Index): full-width rows, the first opened as the example */}
+      {/* 4. Work: one index of rows, every row in the same columns */}
       <section aria-labelledby="work-head" className={cn(panel, "mt-6")}>
-        <SectionHead id="work-head" title="Work" line={`${workRoles.length} roles, newest first. Open any row for the numbers.`} />
-        <ul className="-mx-3">
-          {workGroups.map((g, gi) =>
-            g.items.length > 1 ? (
-              <li key={g.org} className="border-t border-rule py-4 first:border-t-0">
-                <OrgTimeline org={g.org} roles={g.items} openKey={openKey} onToggle={toggle} />
-              </li>
-            ) : (
-              <IndexRow key={g.items[0].slug} role={g.items[0]} lead={gi === 0} isOpen={openKey === g.items[0].slug} onToggle={() => toggle(g.items[0].slug)} />
-            ),
-          )}
-        </ul>
+        <SectionHead id="work-head" title="Work" />
+        <RoleIndex groups={workGroups} openKey={openKey} onToggle={toggle} />
       </section>
 
-      {/* 5. Leadership: the biggest org on a full-width rail, the rest side by side beneath it */}
+      {/* 5. Leadership: the same index, biggest org first */}
       <section aria-labelledby="lead-head" className={cn(panel, "mt-6")}>
-        <SectionHead id="lead-head" title="Leadership & involvement" line={`${leadershipRoles.length} roles across ${leadGroups.length} organizations.`} />
-        <div className="space-y-10">
-          {leadLeft && (
-            <div className="-mx-3">
-              {leadLeft.items.length > 1 ? (
-                <OrgTimeline org={leadLeft.org} roles={leadLeft.items} openKey={openKey} onToggle={toggle} />
-              ) : (
-                <ul>
-                  <IndexRow compact role={leadLeft.items[0]} isOpen={openKey === leadLeft.items[0].slug} onToggle={() => toggle(leadLeft.items[0].slug)} />
-                </ul>
-              )}
-            </div>
-          )}
-          <div className="-mx-3 grid gap-10 border-t border-rule pt-10 lg:grid-cols-2 lg:gap-0 lg:divide-x lg:divide-rule">
-            {leadRest.map((g, i) => (
-              <div key={g.org} className={cn(i % 2 === 0 ? "lg:pr-8" : "lg:pl-8")}>
-                {g.items.length > 1 ? (
-                  <OrgTimeline org={g.org} roles={g.items} openKey={openKey} onToggle={toggle} />
-                ) : (
-                  <ul>
-                    <IndexRow compact role={g.items[0]} isOpen={openKey === g.items[0].slug} onToggle={() => toggle(g.items[0].slug)} />
-                  </ul>
-                )}
-              </div>
-            ))}
-          </div>
-        </div>
+        <SectionHead id="lead-head" title="Leadership & involvement" />
+        <RoleIndex groups={leadGroups} openKey={openKey} onToggle={toggle} />
       </section>
 
       {/* 6. Skills beside the close: the tools, then the hero's actions once more */}
