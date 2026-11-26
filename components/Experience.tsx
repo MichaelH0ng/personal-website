@@ -309,8 +309,14 @@ export default function Experience() {
         </div>
       </header>
 
-      {/* 2. Education (Split + Figures): the degree on the left, the three numbers set large on the right */}
-      <section id="education" aria-labelledby="education-head" className={cn(panel, "mt-6 scroll-mt-28")}>
+      {/* 2. The signature: every role on one timeline */}
+      <section aria-labelledby="timeline-head" className={cn(panel, "surface-depth mt-6 border-green-500/25")}>
+        <SectionHead id="timeline-head" title={`Where I've been since ${firstYear}`} line="Each dot is where a role began. Hover to see how long it lasted, click to open it." />
+        <ExperienceTimeline onSelect={select} />
+      </section>
+
+      {/* 3. Education (Split + Figures): the degree on the left, the three numbers set large on the right */}
+      <section id="education" aria-labelledby="education-head" className={cn(panel, "mt-16 scroll-mt-28 lg:mt-28")}>
         <SectionHead id="education-head" title="Education" />
         <div className="grid gap-10 lg:grid-cols-12 lg:gap-8">
           <div className="lg:col-span-7">
@@ -350,14 +356,8 @@ export default function Experience() {
         </div>
       </section>
 
-      {/* 3. The signature: every role on one timeline */}
-      <section aria-labelledby="timeline-head" className={cn(panel, "mt-16 border-green-500/25 bg-accent-deep lg:mt-28")}>
-        <SectionHead id="timeline-head" title={`Where I've been since ${firstYear}`} line="Each dot marks where a role began. Pick one to open it below." />
-        <ExperienceTimeline onSelect={select} />
-      </section>
-
       {/* 4. Work (Index): full-width rows, the first opened as the example */}
-      <section aria-labelledby="work-head" className={cn(panel, "mt-16 lg:mt-28")}>
+      <section aria-labelledby="work-head" className={cn(panel, "mt-6")}>
         <SectionHead id="work-head" title="Work" line={`${workRoles.length} roles, newest first. Open any row for the numbers.`} />
         <ul className="-mx-3">
           {workGroups.map((g, gi) =>

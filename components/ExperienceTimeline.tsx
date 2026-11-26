@@ -148,14 +148,9 @@ export default function ExperienceTimeline({ onSelect }: { onSelect: (slug: stri
 
   return (
     <figure className="m-0">
-      {/* Legend: filled and hollow dots tell the kinds apart, not colour alone */}
-      <figcaption className="mb-6 flex flex-wrap items-center gap-x-6 gap-y-2 text-sm text-muted">
-        <span className="inline-flex items-center gap-2"><span className="h-3 w-3 rounded-full bg-green-400" aria-hidden="true" />Work</span>
-        <span className="inline-flex items-center gap-2"><span className="h-3 w-3 rounded-full border-2 border-green-400 bg-accent-deep" aria-hidden="true" />Leadership</span>
-        <span className="inline-flex items-center gap-2"><span className="h-4 w-px border-l border-dashed border-green-300" aria-hidden="true" />Today</span>
-        <span className="text-subtle">Hover or focus a role to see how long it ran.</span>
-        <span className="sr-only">Use the arrow keys to move between roles.</span>
-        <span className="text-subtle lg:hidden">Scroll sideways for earlier years.</span>
+      <figcaption className="mb-2 text-sm text-subtle lg:sr-only">
+        Scroll sideways for earlier years.
+        <span className="sr-only"> Use the arrow keys to move between roles.</span>
       </figcaption>
 
       <div ref={scroller} className="overflow-x-auto pb-2">
@@ -180,12 +175,14 @@ export default function ExperienceTimeline({ onSelect }: { onSelect: (slug: stri
               <span className="absolute left-1.5 top-1 text-xs text-subtle tabular-nums">{y}</span>
             </div>
           ))}
-          <div className="absolute w-px border-l border-dashed border-green-300/80" style={{ left: `${pct(today + 0.5)}%`, top: axisY - 18, height: 36 }} aria-hidden="true" />
+          <div className="absolute w-px border-l border-dashed border-green-300/80" style={{ left: `${pct(today + 0.5)}%`, top: axisY - 18, height: 36 }} aria-hidden="true">
+            <span className="absolute right-1.5 top-[22px] text-xs font-medium text-green-300">Today</span>
+          </div>
 
           {/* Break mark where the quiet early years are squeezed */}
           {breakAt > min && (
             <span
-              className="absolute -translate-x-1/2 -translate-y-1/2 bg-accent-deep px-1 text-sm font-semibold leading-none text-subtle"
+              className="absolute -translate-x-1/2 -translate-y-1/2 px-1 text-sm font-semibold leading-none text-subtle"
               style={{ left: `${QUIET_W}%`, top: axisY }}
               aria-hidden="true"
             >
@@ -211,7 +208,7 @@ export default function ExperienceTimeline({ onSelect }: { onSelect: (slug: stri
                   <span
                     className={cn(
                       "absolute h-3 w-3 -translate-x-1/2 -translate-y-1/2 rounded-full",
-                      e.kind === "work" ? "bg-green-400" : "border-2 border-green-400 bg-accent-deep",
+                      "bg-green-400",
                       isActive && "ring-4 ring-green-400/30",
                     )}
                     style={{ left: `${e.x}%`, top: axisY }}
@@ -239,8 +236,8 @@ export default function ExperienceTimeline({ onSelect }: { onSelect: (slug: stri
                     onBlur={() => setActive(null)}
                     aria-label={`${e.label}, ${e.org}, ${displayRange(e.dates)}${e.current ? ", current" : ""}`}
                     className={cn(
-                      "absolute z-10 flex items-start gap-2 rounded-lg border px-2 py-1.5 transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-green-300 focus-visible:ring-offset-2 focus-visible:ring-offset-accent-deep",
-                      isActive ? "border-green-400/60 bg-accent-dark" : "border-transparent bg-accent-deep hover:bg-accent-dark",
+                      "absolute z-10 flex items-start gap-2 rounded-lg border px-2 py-1.5 transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-green-300 focus-visible:ring-offset-2 focus-visible:ring-offset-black",
+                      isActive ? "border-green-400/60 bg-accent-dark" : "border-white/5 bg-black/40 hover:bg-accent-dark",
                     )}
                     style={{ left: `${e.labelLeft}%`, top: labelTop, width: LABEL_W }}
                   >

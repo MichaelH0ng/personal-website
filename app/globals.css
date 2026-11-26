@@ -24,6 +24,15 @@
   --ring-bright: rgb(255 255 255 / 0.9);
   --ring-dim: rgb(255 255 255 / 0.6);
   --ring-solid: #ffffff;
+
+  /* The timeline panel's depth: a soft lit edge on top, lifted off the page by an offset shadow. */
+  --shadow-lift: inset 0 1px 0 rgb(134 239 172 / 0.14), 0 32px 64px -24px rgb(0 0 0 / 0.85);
+}
+
+/* The timeline panel: a deep green that darkens toward the bottom, so it reads as a lit surface, not a flat card. */
+.surface-depth {
+  background: linear-gradient(180deg, var(--color-accent-dark) 0%, var(--color-accent-deep) 45%, var(--background) 100%);
+  box-shadow: var(--shadow-lift);
 }
 
 @theme inline {
