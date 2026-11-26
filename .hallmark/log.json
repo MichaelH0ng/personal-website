@@ -1,6 +1,34 @@
 [
  {
   "mode": "redesign",
+  "depth": "full",
+  "scope": "page",
+  "route": "/experience",
+  "genre": "atmospheric",
+  "theme": "brand",
+  "shape": "Index-First",
+  "hero": "Banner",
+  "nav": "kept",
+  "footer": "kept",
+  "imagery": "none (org logos only)",
+  "photos": [],
+  "entry": "Experience hero then Education",
+  "fingerprint": "Hanging|Rows full width|Hairline|Solid|Margin-aligned|None",
+  "sections": [
+   "Banner hero",
+   "Education split + figures",
+   "Timeline chart",
+   "Work index",
+   "Leadership rails",
+   "Skills + close"
+  ],
+  "signature": "career timeline, one bar per role 2022 to 2027",
+  "waived": [],
+  "prompt": "experience page for a Cal Poly business student: roles, leadership, education",
+  "date": "2026-11-26"
+ },
+ {
+  "mode": "redesign",
   "depth": "polish",
   "scope": "site",
   "genre": "atmospheric",

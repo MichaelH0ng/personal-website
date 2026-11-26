@@ -54,6 +54,15 @@ export function spanDuration(ranges: string[], now = new Date()): string {
   return end >= start ? formatMonths(end - start + 1) : "";
 }
 
+/** Start and end month (months since year 0) of a range like "Feb. 2026 – Present". Null if it can't be parsed. */
+export function rangeMonths(dates: string, now = new Date()): { start: number; end: number } | null {
+  const pair = splitRange(dates);
+  if (!pair) return null;
+  const start = toMonthIndex(pair[0], now);
+  const end = toMonthIndex(pair[1], now);
+  return start === null || end === null ? null : { start, end };
+}
+
 /** True if any range ends in "Present". */
 export function isCurrent(dates: string) {
   return /present$/i.test(dates.trim());

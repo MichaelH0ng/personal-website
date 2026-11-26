@@ -1,26 +1,19 @@
 "use client";
 
 import { useState } from "react";
-import { motion, AnimatePresence, useReducedMotion } from "framer-motion";
+import Link from "next/link";
+import { useReducedMotion } from "framer-motion";
 import { content } from "@/config/content";
 import { cn } from "@/lib/utils";
-import { groupByOrg, isCurrent, rangeDuration, spanDuration, displayRange } from "@/lib/experience";
-import GlassCard from "@/components/GlassCard";
+import { groupByOrg, isCurrent, rangeDuration, rangeMonths, spanDuration, displayRange } from "@/lib/experience";
+import { entrySlug } from "@/lib/slugs";
 import OrgLogo from "@/components/OrgLogo";
-
-const rowVariants = {
-  hidden: { opacity: 0, y: 14 },
-  visible: { opacity: 1, y: 0, transition: { duration: 0.32, ease: [0.25, 0.1, 0.25, 1] as const } },
-};
-
-const containerVariants = {
-  hidden: {},
-  visible: { transition: { staggerChildren: 0.07 } },
-};
+import ExperienceTimeline from "@/components/ExperienceTimeline";
 
 type Stat = { value: string; label: string };
 
 type Role = {
+  slug: string;
   title: string;
   org: string;
   location: string;
@@ -30,411 +23,408 @@ type Role = {
   bullets: string[];
 };
 
-const toggleButton =
-  "group w-full flex items-center gap-4 rounded-xl text-left transition-colors duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-green-400 focus-visible:ring-inset";
+const workRoles: Role[] = content.experience.map((e) => ({ ...e, org: e.company, slug: entrySlug(e.title, e.company) }));
+const leadershipRoles: Role[] = content.leadership.map((l) => ({ ...l, slug: entrySlug(l.title, l.org) }));
+const education = content.education[0];
+const educationSlug = entrySlug(education.school, education.degree);
+// The year of the earliest role, so the copy always matches the timeline.
+const firstYear = Math.floor(
+  Math.min(...[...workRoles, ...leadershipRoles].map((r) => rangeMonths(r.dates)?.start ?? Infinity)) / 12,
+);
+
+// One solid surface per section (no glass), one primary button style, one outlined style.
+const panel = "rounded-2xl border border-rule bg-paper-2 px-6 py-10 sm:px-10 lg:px-14 lg:py-14";
+const primaryBtn =
+  "inline-flex items-center gap-2 rounded-xl bg-green-500 px-5 py-3 text-sm font-semibold text-accent-ink transition-[background-color,transform] duration-200 hover:bg-green-400 active:scale-[0.97] motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-green-300 focus-visible:ring-offset-2 focus-visible:ring-offset-paper";
+const secondaryBtn =
+  "inline-flex items-center gap-2 rounded-xl border border-green-400/50 px-5 py-3 text-sm font-medium text-green-300 transition-colors duration-200 hover:bg-green-500/10 hover:text-white active:bg-green-500/15 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-green-300 focus-visible:ring-offset-2 focus-visible:ring-offset-paper";
+const rowButton =
+  "group grid w-full items-center gap-x-4 gap-y-1 rounded-xl px-3 text-left transition-colors duration-150 hover:bg-paper-3 active:bg-paper-3 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-green-400 focus-visible:ring-inset";
+const detailsLink =
+  "inline-flex rounded-sm text-sm font-medium text-green-300 underline decoration-green-300/40 underline-offset-4 transition-colors hover:text-white hover:decoration-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-green-400 focus-visible:ring-offset-2 focus-visible:ring-offset-paper-2";
+
+const resumeIcon = (
+  <svg className="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" />
+  </svg>
+);
+const linkedinIcon = (
+  <svg className="h-4 w-4" fill="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+    <path d="M20.447 20.452h-3.554v-5.569c0-1.328-.027-3.037-1.852-3.037-1.853 0-2.136 1.445-2.136 2.939v5.667H9.351V9h3.414v1.561h.046c.477-.9 1.637-1.85 3.37-1.85 3.601 0 4.267 2.37 4.267 5.455v6.286zM5.337 7.433a2.062 2.062 0 01-2.063-2.065 2.064 2.064 0 112.063 2.065zm1.782 13.019H3.555V9h3.564v11.452zM22.225 0H1.771C.792 0 0 .774 0 1.729v20.542C0 23.227.792 24 1.771 24h20.451C23.2 24 24 23.227 24 22.271V1.729C24 .774 23.2 0 22.222 0h.003z" />
+  </svg>
+);
+const emailIcon = (
+  <svg className="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z" />
+  </svg>
+);
 
 function Chevron({ isOpen }: { isOpen: boolean }) {
   return (
-    <motion.svg
-      className="w-4 h-4 flex-shrink-0 text-muted"
+    <svg
+      className={cn("h-5 w-5 flex-shrink-0 text-subtle transition-transform duration-200 motion-reduce:transition-none group-hover:text-white", isOpen && "rotate-180")}
       fill="none"
       stroke="currentColor"
       viewBox="0 0 24 24"
       aria-hidden="true"
-      animate={{ rotate: isOpen ? 180 : 0 }}
-      transition={{ duration: 0.25, ease: "easeInOut" }}
     >
       <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 9l-7 7-7-7" />
-    </motion.svg>
+    </svg>
   );
 }
 
 /** "Feb. 2026 to Aug. 2026 (7 mos)". The duration depends on today's date for "Present" roles. */
-function DateLine({ dates, showDuration = true, className }: { dates: string; showDuration?: boolean; className?: string }) {
-  const duration = showDuration ? rangeDuration(dates) : "";
+function DateLine({ dates, className }: { dates: string; className?: string }) {
+  const duration = rangeDuration(dates);
   return (
-    <p className={cn("text-subtle text-xs mt-0.5", className)} suppressHydrationWarning>
+    <p className={cn("text-sm text-subtle", className)} suppressHydrationWarning>
       {displayRange(dates)}
       {duration && ` (${duration})`}
     </p>
   );
 }
 
-/** Expandable stats + bullets shown under a row when it's opened. */
-function DetailsPanel({ id, isOpen, stats, bullets, className }: { id: string; isOpen: boolean; stats: Stat[]; bullets: string[]; className?: string }) {
+/** A section's head: one h2 at the section size and one optional line. */
+function SectionHead({ title, line, id }: { title: string; line?: string; id: string }) {
   return (
-    <AnimatePresence initial={false}>
-      {isOpen && (
-        <motion.div
-          id={id}
-          initial={{ height: 0, opacity: 0 }}
-          animate={{ height: "auto", opacity: 1 }}
-          exit={{ height: 0, opacity: 0 }}
-          transition={{ duration: 0.25, ease: "easeInOut" }}
-          className="overflow-hidden"
-        >
-          <div className={className}>
-            {stats.length > 0 && (
-              <div className="flex flex-wrap gap-2 mb-4">
-                {stats.map((stat, i) => (
-                  <div
-                    key={i}
-                    className="flex-1 min-w-[80px] bg-green-500/10 border border-green-500/25 rounded-xl p-3 text-center"
-                  >
-                    <p className="text-xl font-bold text-green-300 leading-none">{stat.value}</p>
-                    <p className="text-xs text-muted mt-1 leading-tight">{stat.label}</p>
-                  </div>
-                ))}
-              </div>
-            )}
-            {bullets.length > 0 && (
-              <ul className="space-y-2.5">
-                {bullets.map((bullet, i) => (
-                  <li key={i} className="flex items-start gap-3">
-                    <span className="w-1.5 h-1.5 rounded-full bg-green-400 flex-shrink-0 mt-[0.5rem]" aria-hidden="true" />
-                    <span className="text-muted text-sm leading-relaxed">{bullet}</span>
-                  </li>
-                ))}
-              </ul>
-            )}
-          </div>
-        </motion.div>
-      )}
-    </AnimatePresence>
-  );
-}
-
-/** One role at one org: logo, title, org, dates. Click to expand details. */
-function ExperienceRow({
-  id,
-  logo,
-  title,
-  subtitle,
-  location,
-  dates,
-  bullets,
-  stats,
-  showDuration = true,
-  isOpen,
-  onToggle,
-}: {
-  id: string;
-  logo: string;
-  title: string;
-  subtitle: string;
-  location: string;
-  dates: string;
-  bullets: string[];
-  stats: Stat[];
-  showDuration?: boolean;
-  isOpen: boolean;
-  onToggle: () => void;
-}) {
-  const panelId = `${id}-panel`;
-  const hasDetails = bullets.length > 0 || stats.length > 0;
-
-  const inner = (
-    <>
-      <OrgLogo src={logo} name={subtitle} size={48} className="transition-transform duration-200 group-hover:scale-105" />
-      <div className="flex-1 min-w-0">
-        <h3 className="font-semibold text-white text-base">{title}</h3>
-        <p className="text-muted text-sm line-clamp-2">{subtitle}</p>
-        <DateLine dates={dates} showDuration={showDuration} />
-        <p className="text-subtle text-xs">{location}</p>
-      </div>
-    </>
-  );
-
-  return (
-    <motion.div id={id} variants={rowVariants} className="border-b border-white/10 last:border-0">
-      {hasDetails ? (
-        <button
-          onClick={onToggle}
-          aria-expanded={isOpen}
-          aria-controls={panelId}
-          className={cn(toggleButton, "py-4 px-4 cursor-pointer hover:bg-green-700/20")}
-        >
-          {inner}
-          <Chevron isOpen={isOpen} />
-        </button>
-      ) : (
-        <div className="flex items-center gap-4 py-4 px-4">{inner}</div>
-      )}
-      <DetailsPanel id={panelId} isOpen={isOpen} stats={stats} bullets={bullets} className="px-4 pb-5 pt-2 sm:pl-[80px]" />
-    </motion.div>
-  );
-}
-
-function RoleTitle({ title, dates }: { title: string; dates: string }) {
-  return (
-    <div className="flex-1 min-w-0">
-      <h4 className="font-semibold text-white text-[0.95rem] leading-6">{title}</h4>
-      <DateLine dates={dates} />
+    <div className="mb-10 lg:mb-12">
+      <h2 id={id} className="text-section font-bold leading-[1.05] tracking-tight text-white [overflow-wrap:break-word]">
+        {title}
+      </h2>
+      {line && <p className="mt-4 max-w-[52ch] text-lead leading-snug text-muted">{line}</p>}
     </div>
   );
 }
 
-// Vertical position of a role's timeline dot, lined up with its title text.
-const DOT_Y = 24;
-
-/** Several roles at the same org, LinkedIn-style: org header, then a connected timeline of roles. */
-function ExperienceGroup({
-  sectionKey,
-  org,
-  roles,
-  openKey,
-  onToggle,
-}: {
-  sectionKey: string;
-  org: string;
-  roles: Role[];
-  openKey: string | null;
-  onToggle: (key: string) => void;
-}) {
-  const span = spanDuration(roles.map((r) => r.dates));
-
+/** The opened part of a row: the role's numbers set large, its bullets, and a link to its own page. */
+function Details({ role, id, inset = true }: { role: Role; id: string; inset?: boolean }) {
   return (
-    <motion.div variants={rowVariants} className="border-b border-white/10 last:border-0 px-4 pt-4 pb-2">
-      <div className="flex items-center gap-4">
-        <OrgLogo src={roles[0].logo} name={org} size={48} />
-        <div className="flex-1 min-w-0">
-          <h3 className="font-semibold text-white text-base">{org}</h3>
-          <p className="text-muted text-sm" suppressHydrationWarning>
-            {roles.length} roles{span && `, ${span}`}
-          </p>
-          <p className="text-subtle text-xs">{roles[0].location}</p>
+    <div id={id} className={cn("pb-8 pt-2 pl-3", inset && "sm:pl-[4.75rem]")}>
+      {role.stats.length > 0 && (
+        <dl className="mb-6 flex flex-wrap gap-y-4 divide-x divide-rule">
+          {role.stats.map((s) => (
+            <div key={s.label} className="px-6 first:pl-0">
+              <dt className="sr-only">{s.label}</dt>
+              <dd className="m-0 text-3xl font-bold leading-none tracking-tight text-green-300 tabular-nums">{s.value}</dd>
+              <dd className="m-0 mt-1.5 text-sm text-subtle">{s.label}</dd>
+            </div>
+          ))}
+        </dl>
+      )}
+      {role.bullets.length > 0 && (
+        <ul className="mb-5 max-w-[75ch] space-y-2.5">
+          {role.bullets.map((b) => (
+            <li key={b} className="flex items-start gap-3 text-muted leading-relaxed">
+              <span className="mt-[0.6rem] h-1.5 w-1.5 flex-shrink-0 rounded-full bg-green-400" aria-hidden="true" />
+              {b}
+            </li>
+          ))}
+        </ul>
+      )}
+      <Link href={`/experience/${role.slug}`} className={detailsLink}>
+        Full details for {role.title}
+      </Link>
+    </div>
+  );
+}
+
+/** One row of the index: logo, role and org, dates, the role's lead number. The first row is set larger. */
+function IndexRow({ role, isOpen, onToggle, lead, compact }: { role: Role; isOpen: boolean; onToggle: () => void; lead?: boolean; compact?: boolean }) {
+  const panelId = `role-${role.slug}-panel`;
+  const top = role.stats[0];
+  const hasDetails = role.bullets.length > 0 || role.stats.length > 0;
+
+  const cells = (
+    <>
+      <OrgLogo src={role.logo} name={role.org} size={lead ? 56 : 44} />
+      <div className="min-w-0">
+        <h3 className={cn("font-semibold leading-snug text-white", lead ? "text-title" : "text-lg")}>{role.title}</h3>
+        <p className="text-muted">{role.org}</p>
+        <div className={compact ? undefined : "md:hidden"}>
+          <DateLine dates={role.dates} />
+          <p className="text-sm text-subtle">{role.location}</p>
         </div>
       </div>
+      {!compact && (
+        <div className="hidden md:block">
+          <DateLine dates={role.dates} className="whitespace-nowrap" />
+          <p className="text-sm text-subtle">{role.location}</p>
+        </div>
+      )}
+      <div className={cn("hidden text-right", !compact && "md:block")}>
+        {top && (
+          <>
+            <p className={cn("font-bold leading-none text-green-300 tabular-nums", lead ? "text-3xl" : "text-2xl")}>{top.value}</p>
+            <p className="mt-1 text-xs text-subtle">{top.label}</p>
+          </>
+        )}
+      </div>
+    </>
+  );
+  const grid = compact
+    ? "grid-cols-[auto_minmax(0,1fr)_auto]"
+    : "grid-cols-[auto_minmax(0,1fr)_auto] md:grid-cols-[auto_minmax(0,1fr)_auto_9rem_auto] md:gap-x-8";
 
-      <ol className="mt-1">
+  return (
+    <li id={`role-${role.slug}`} className="scroll-mt-28 border-t border-rule first:border-t-0">
+      {hasDetails ? (
+        <button onClick={onToggle} aria-expanded={isOpen} aria-controls={panelId} className={cn(rowButton, grid, "active:bg-paper-3", lead ? "py-7" : "py-5")}>
+          {cells}
+          <Chevron isOpen={isOpen} />
+        </button>
+      ) : (
+        <div className={cn("grid items-center gap-x-4 gap-y-1 px-3", grid, "py-5")}>
+          {cells}
+          <span className="w-5" aria-hidden="true" />
+        </div>
+      )}
+      {isOpen && hasDetails && <Details role={role} id={panelId} />}
+    </li>
+  );
+}
+
+/** Several roles at one org: the org once, then its roles on a rail, newest first as listed. */
+function OrgTimeline({ org, roles, openKey, onToggle }: { org: string; roles: Role[]; openKey: string | null; onToggle: (slug: string) => void }) {
+  const span = spanDuration(roles.map((r) => r.dates));
+  return (
+    <div>
+      <div className="flex items-center gap-4 px-3 pb-2">
+        <OrgLogo src={roles[0].logo} name={org} size={44} />
+        <div className="min-w-0">
+          <h3 className="text-lg font-semibold leading-snug text-white">{org}</h3>
+          <p className="text-sm text-muted" suppressHydrationWarning>
+            {roles.length} roles{span && `, ${span}`}
+          </p>
+          <p className="text-sm text-subtle">{roles[0].location}</p>
+        </div>
+      </div>
+      <ol>
         {roles.map((role, i) => {
-          const key = `${sectionKey}-${i}`;
-          const isOpen = openKey === key;
-          const panelId = `exp-${key}-panel`;
-          const first = i === 0;
-          const last = i === roles.length - 1;
+          const isOpen = openKey === role.slug;
+          const panelId = `role-${role.slug}-panel`;
           const current = isCurrent(role.dates);
-
+          const hasDetails = role.bullets.length > 0 || role.stats.length > 0;
+          const title = (
+            <div className="min-w-0 flex-1">
+              <h4 className="font-semibold leading-snug text-white">{role.title}</h4>
+              <DateLine dates={role.dates} />
+            </div>
+          );
           return (
-            <li key={key} id={`exp-${key}`} className="relative flex">
-              {/* Timeline rail: a line through every role, with a dot at each title */}
-              <div className="relative w-12 flex-shrink-0" aria-hidden="true">
+            <li key={role.slug} id={`role-${role.slug}`} className="relative flex scroll-mt-28">
+              {/* The rail: a line through every role, a dot at each title; the current role's dot is filled */}
+              <div className="relative w-[3.25rem] flex-shrink-0" aria-hidden="true">
                 <span
-                  className="absolute left-1/2 -translate-x-1/2 w-0.5 bg-green-500/30"
-                  style={first ? { top: DOT_Y, bottom: 0 } : last ? { top: 0, height: DOT_Y } : { top: 0, bottom: 0 }}
+                  className={cn("absolute left-1/2 w-px -translate-x-1/2 bg-green-500/40", i === 0 ? "top-6 bottom-0" : i === roles.length - 1 ? "top-0 h-6" : "inset-y-0")}
                 />
                 <span
                   className={cn(
-                    "absolute left-1/2 -translate-x-1/2 -translate-y-1/2 w-3 h-3 rounded-full",
-                    current
-                      ? "bg-green-400 shadow-[0_0_10px_2px_var(--glow-strong)]"
-                      : "bg-green-950 border-2 border-green-500/70",
+                    "absolute left-1/2 top-6 h-3 w-3 -translate-x-1/2 -translate-y-1/2 rounded-full",
+                    current ? "bg-green-400" : "border-2 border-green-500/70 bg-paper-2",
                   )}
-                  style={{ top: DOT_Y }}
                 />
-                {current && (
-                  <span
-                    className="absolute left-1/2 -translate-x-1/2 -translate-y-1/2 w-3 h-3 rounded-full bg-green-400/60 animate-ping"
-                    style={{ top: DOT_Y }}
-                  />
-                )}
               </div>
-
-              <div className="flex-1 min-w-0 ml-1">
-                {role.bullets.length > 0 || role.stats.length > 0 ? (
-                  <button
-                    onClick={() => onToggle(key)}
-                    aria-expanded={isOpen}
-                    aria-controls={panelId}
-                    className={cn(toggleButton, "py-3 px-3 cursor-pointer hover:bg-green-700/20")}
-                  >
-                    <RoleTitle title={role.title} dates={role.dates} />
+              <div className="min-w-0 flex-1">
+                {hasDetails ? (
+                  <button onClick={() => onToggle(role.slug)} aria-expanded={isOpen} aria-controls={panelId} className={cn(rowButton, "grid-cols-[minmax(0,1fr)_auto] py-3")}>
+                    {title}
                     <Chevron isOpen={isOpen} />
                   </button>
                 ) : (
-                  <div className="py-3 px-3">
-                    <RoleTitle title={role.title} dates={role.dates} />
-                  </div>
+                  <div className="px-3 py-3">{title}</div>
                 )}
-                <DetailsPanel id={panelId} isOpen={isOpen} stats={role.stats} bullets={role.bullets} className="px-3 pb-4 pt-1" />
+                {isOpen && hasDetails && <Details role={role} id={panelId} inset={false} />}
               </div>
             </li>
           );
         })}
       </ol>
-    </motion.div>
-  );
-}
-
-/** Renders a section's roles grouped by org: single roles as a row, repeat orgs as a timeline. */
-function RoleList({ sectionKey, roles, openKey, onToggle }: { sectionKey: string; roles: Role[]; openKey: string | null; onToggle: (key: string) => void }) {
-  return (
-    <>
-      {groupByOrg(roles, (r) => r.org).map((group, gi) => {
-        const key = `${sectionKey}-${gi}`;
-        if (group.items.length > 1) {
-          return <ExperienceGroup key={key} sectionKey={key} org={group.org} roles={group.items} openKey={openKey} onToggle={onToggle} />;
-        }
-        const role = group.items[0];
-        return (
-          <ExperienceRow
-            key={key}
-            id={`exp-${key}`}
-            logo={role.logo}
-            title={role.title}
-            subtitle={role.org}
-            location={role.location}
-            dates={role.dates}
-            bullets={role.bullets}
-            stats={role.stats}
-            isOpen={openKey === key}
-            onToggle={() => onToggle(key)}
-          />
-        );
-      })}
-    </>
-  );
-}
-
-const workRoles: Role[] = content.experience.map((e) => ({ ...e, org: e.company }));
-const leadershipRoles: Role[] = content.leadership;
-
-/** Italic serif title with the green gradient used for the name on the home hero. */
-const gradientTitle = "bg-gradient-to-r from-green-100 via-green-200 to-green-300 bg-clip-text text-transparent italic font-bold pr-2 box-decoration-clone";
-// Font plus a tight dark outline and a wider dark glow so the letters stand off the animated background.
-const playfair = {
-  fontFamily: "var(--font-playfair)",
-  filter: "drop-shadow(0 1px 1px rgba(0,0,0,0.9)) drop-shadow(0 0 10px rgba(0,0,0,0.75))",
-};
-
-/** Soft, edgeless dark patch behind a heading so it stays readable over bright parts of the background. */
-function Haze({ children, className }: { children: React.ReactNode; className?: string }) {
-  return (
-    <div className={cn("relative isolate", className)}>
-      <span className="absolute -inset-x-6 -inset-y-4 -z-10 rounded-full bg-black/80 blur-2xl" aria-hidden="true" />
-      {children}
     </div>
   );
 }
 
-const linkButton =
-  "inline-flex items-center gap-2 border border-green-400/50 text-green-300 text-sm font-medium px-4 py-2.5 rounded-xl hover:bg-green-500/10 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-green-400 focus-visible:ring-offset-2 focus-visible:ring-offset-black";
-
-function SectionCard({ title, children }: { title: string; children: React.ReactNode }) {
-  return (
-    <motion.section
-      className="mb-10"
-      aria-label={title}
-      initial={{ opacity: 0, y: 20 }}
-      whileInView={{ opacity: 1, y: 0 }}
-      viewport={{ once: true, margin: "-60px" }}
-      transition={{ duration: 0.4, ease: "easeOut" }}
-    >
-      <div className="flex items-center gap-4 mb-4">
-        <Haze>
-          <h2 className={cn(gradientTitle, "text-2xl sm:text-3xl leading-tight")} style={playfair}>{title}</h2>
-        </Haze>
-        <span className="flex-1 h-px bg-gradient-to-r from-green-400/60 to-transparent" aria-hidden="true" />
-      </div>
-      <motion.div variants={containerVariants} initial="hidden" whileInView="visible" viewport={{ once: true, margin: "-60px" }}>
-        <GlassCard className="rounded-xl border-l-4 border-l-green-500">{children}</GlassCard>
-      </motion.div>
-    </motion.section>
-  );
-}
-
 export default function Experience() {
-  const [openKey, setOpenKey] = useState<string | null>(null);
+  const [openKey, setOpenKey] = useState<string | null>(workRoles[0]?.slug ?? null);
   const shouldReduceMotion = useReducedMotion() ?? false;
 
-  const toggle = (key: string) => {
-    const next = key === openKey ? null : key;
+  const scrollTo = (slug: string) =>
+    setTimeout(() => {
+      document.getElementById(`role-${slug}`)?.scrollIntoView({ behavior: shouldReduceMotion ? "auto" : "smooth", block: "start" });
+    }, 60);
+
+  const toggle = (slug: string) => {
+    const next = slug === openKey ? null : slug;
     setOpenKey(next);
-    if (next) {
-      setTimeout(() => {
-        document.getElementById(`exp-${next}`)?.scrollIntoView({
-          behavior: shouldReduceMotion ? "auto" : "smooth",
-          block: "center",
-        });
-      }, 60);
-    }
+    if (next) scrollTo(next);
   };
 
-  return (
-    <section id="experience" className="relative py-20">
-      <div className="relative max-w-5xl mx-auto px-6">
+  // From the timeline: open the role (never close it) and bring it into view.
+  const select = (slug: string) => {
+    setOpenKey(slug === educationSlug ? null : slug);
+    scrollTo(slug === educationSlug ? "education" : slug);
+  };
 
-        {/* Header */}
-        <div className="flex flex-wrap items-end justify-between gap-4 mb-10">
-          <Haze>
-            <motion.h1
-              className={cn(gradientTitle, "text-4xl sm:text-5xl leading-tight")}
-              style={playfair}
-              initial={{ opacity: 0, y: 24 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.5, ease: "easeOut" }}
-            >
-              Experience
-            </motion.h1>
-          </Haze>
-          <div className="flex gap-3">
-            <a href={content.linkedin} target="_blank" rel="noopener noreferrer" className={linkButton}>
-              <svg className="w-4 h-4" fill="currentColor" viewBox="0 0 24 24" aria-hidden="true">
-                <path d="M20.447 20.452h-3.554v-5.569c0-1.328-.027-3.037-1.852-3.037-1.853 0-2.136 1.445-2.136 2.939v5.667H9.351V9h3.414v1.561h.046c.477-.9 1.637-1.85 3.37-1.85 3.601 0 4.267 2.37 4.267 5.455v6.286zM5.337 7.433a2.062 2.062 0 01-2.063-2.065 2.064 2.064 0 112.063 2.065zm1.782 13.019H3.555V9h3.564v11.452zM22.225 0H1.771C.792 0 0 .774 0 1.729v20.542C0 23.227.792 24 1.771 24h20.451C23.2 24 24 23.227 24 22.271V1.729C24 .774 23.2 0 22.222 0h.003z" />
-              </svg>
-              LinkedIn
+  const workGroups = groupByOrg(workRoles, (r) => r.org);
+  const leadGroups = groupByOrg(leadershipRoles, (r) => r.org).sort((a, b) => b.items.length - a.items.length);
+  const [leadLeft, ...leadRest] = leadGroups;
+  const educationRows = education.bullets
+    .filter((b) => !/^gpa\b/i.test(b))
+    .map((b) => {
+      const [label, ...rest] = b.split(": ");
+      return rest.length ? { label, value: rest.join(": ") } : { label: "", value: b };
+    });
+
+  return (
+    <div id="experience" className="mx-auto max-w-[90rem] space-y-8 px-6 pb-24 pt-10 sm:px-10 lg:space-y-10 lg:px-16 lg:pt-14">
+      {/* 1. Hero (Banner): the head, one line, the two actions a recruiter wants */}
+      <header className={cn(panel, "grid items-end gap-8 lg:grid-cols-[minmax(0,1fr)_auto]")}>
+        <div>
+          <h1 className="text-display font-bold leading-[1] tracking-tight text-white [overflow-wrap:break-word]">Experience</h1>
+          <p className="mt-5 max-w-[48ch] text-lead leading-snug text-muted">
+            Consulting, marketing, and student leadership since {firstYear}.
+          </p>
+        </div>
+        <div className="flex flex-wrap gap-3">
+          <a href="/MichaelHong_Resume.pdf" target="_blank" rel="noopener noreferrer" className={primaryBtn}>
+            {resumeIcon}
+            Resume (PDF)
+            <span className="sr-only"> (opens in a new tab)</span>
+          </a>
+          <a href={content.linkedin} target="_blank" rel="noopener noreferrer" className={secondaryBtn}>
+            {linkedinIcon}
+            LinkedIn
+            <span className="sr-only"> (opens in a new tab)</span>
+          </a>
+        </div>
+      </header>
+
+      {/* 2. Education (Split + Figures): the degree on the left, the three numbers set large on the right */}
+      <section id="education" aria-labelledby="education-head" className={cn(panel, "scroll-mt-28")}>
+        <SectionHead id="education-head" title="Education" />
+        <div className="grid gap-10 lg:grid-cols-12 lg:gap-8">
+          <div className="lg:col-span-7">
+            <div className="flex items-start gap-4">
+              <OrgLogo src={education.logo} name={education.school} size={56} />
+              <div className="min-w-0">
+                <h3 className="text-title font-semibold leading-snug text-white">{education.school}</h3>
+                <p className="mt-1 text-muted">{education.degree.replace(" | ", ", ")}</p>
+                <p className="mt-1 text-sm text-subtle">
+                  {displayRange(education.dates)}, {education.location}
+                </p>
+              </div>
+            </div>
+            <dl className="mt-8 divide-y divide-rule border-t border-rule">
+              {educationRows.map((r) => (
+                <div key={r.value} className="grid gap-1 py-4 sm:grid-cols-[11rem_minmax(0,1fr)] sm:gap-6">
+                  <dt className="text-sm font-semibold text-green-300">{r.label}</dt>
+                  <dd className="m-0 text-muted leading-relaxed">{r.value}</dd>
+                </div>
+              ))}
+            </dl>
+            <p className="mt-6">
+              <Link href={`/experience/${educationSlug}`} className={detailsLink}>
+                Full details for {education.school}
+              </Link>
+            </p>
+          </div>
+          <dl className="grid grid-cols-3 self-start divide-x divide-rule lg:col-span-5">
+            {education.stats.map((s) => (
+              <div key={s.label} className="px-4 first:pl-0 lg:px-6">
+                <dt className="sr-only">{s.label}</dt>
+                <dd className="m-0 text-display-s font-bold leading-none tracking-tight text-green-300 tabular-nums">{s.value}</dd>
+                <dd className="m-0 mt-2 text-sm text-subtle">{s.label}</dd>
+              </div>
+            ))}
+          </dl>
+        </div>
+      </section>
+
+      {/* 3. The signature: every role on one timeline */}
+      <section aria-labelledby="timeline-head" className={panel}>
+        <SectionHead id="timeline-head" title={`Every role since ${firstYear}`} line="Pick any bar to open that role below." />
+        <ExperienceTimeline onSelect={select} />
+      </section>
+
+      {/* 4. Work (Index): full-width rows, the first opened as the example */}
+      <section aria-labelledby="work-head" className={panel}>
+        <SectionHead id="work-head" title="Work" line={`${workRoles.length} roles, newest first. Open any row for the numbers.`} />
+        <ul className="-mx-3">
+          {workGroups.map((g, gi) =>
+            g.items.length > 1 ? (
+              <li key={g.org} className="border-t border-rule py-4 first:border-t-0">
+                <OrgTimeline org={g.org} roles={g.items} openKey={openKey} onToggle={toggle} />
+              </li>
+            ) : (
+              <IndexRow key={g.items[0].slug} role={g.items[0]} lead={gi === 0} isOpen={openKey === g.items[0].slug} onToggle={() => toggle(g.items[0].slug)} />
+            ),
+          )}
+        </ul>
+      </section>
+
+      {/* 5. Leadership: the biggest org on a full-width rail, the rest side by side beneath it */}
+      <section aria-labelledby="lead-head" className={panel}>
+        <SectionHead id="lead-head" title="Leadership & involvement" line={`${leadershipRoles.length} roles across ${leadGroups.length} organizations.`} />
+        <div className="space-y-10">
+          {leadLeft && (
+            <div className="-mx-3">
+              {leadLeft.items.length > 1 ? (
+                <OrgTimeline org={leadLeft.org} roles={leadLeft.items} openKey={openKey} onToggle={toggle} />
+              ) : (
+                <ul>
+                  <IndexRow compact role={leadLeft.items[0]} isOpen={openKey === leadLeft.items[0].slug} onToggle={() => toggle(leadLeft.items[0].slug)} />
+                </ul>
+              )}
+            </div>
+          )}
+          <div className="-mx-3 grid gap-10 border-t border-rule pt-10 lg:grid-cols-2 lg:gap-0 lg:divide-x lg:divide-rule">
+            {leadRest.map((g, i) => (
+              <div key={g.org} className={cn(i % 2 === 0 ? "lg:pr-8" : "lg:pl-8")}>
+                {g.items.length > 1 ? (
+                  <OrgTimeline org={g.org} roles={g.items} openKey={openKey} onToggle={toggle} />
+                ) : (
+                  <ul>
+                    <IndexRow compact role={g.items[0]} isOpen={openKey === g.items[0].slug} onToggle={() => toggle(g.items[0].slug)} />
+                  </ul>
+                )}
+              </div>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* 6. Skills beside the close: the tools, then the hero's actions once more */}
+      <section aria-labelledby="skills-head" className={cn(panel, "grid gap-12 lg:grid-cols-12 lg:gap-8")}>
+        <div className="lg:col-span-7">
+          <h2 id="skills-head" className="mb-6 text-section font-bold leading-[1.05] tracking-tight text-white">Skills</h2>
+          <ul className="flex flex-wrap gap-2.5">
+            {content.skills.map((s) => (
+              <li key={s} className="rounded-lg border border-rule bg-paper-3 px-3.5 py-1.5 text-white">
+                {s}
+              </li>
+            ))}
+          </ul>
+        </div>
+        <div className="lg:col-span-5 lg:border-l lg:border-rule lg:pl-8">
+          <p className="text-title font-semibold leading-snug text-white">Want the one-page version?</p>
+          <p className="mt-2 text-muted">Download my resume or reach out directly.</p>
+          <div className="mt-6 flex flex-wrap gap-3">
+            <a href="/MichaelHong_Resume.pdf" target="_blank" rel="noopener noreferrer" className={primaryBtn}>
+              {resumeIcon}
+              Resume (PDF)
               <span className="sr-only"> (opens in a new tab)</span>
             </a>
-            <a href="/MichaelHong_Resume.pdf" target="_blank" rel="noopener noreferrer" className={linkButton}>
-              <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" />
-              </svg>
-              Resume (PDF)
+            <a href={`mailto:${content.email}`} className={secondaryBtn}>
+              {emailIcon}
+              Email
+            </a>
+            <a href={content.linkedin} target="_blank" rel="noopener noreferrer" className={secondaryBtn}>
+              {linkedinIcon}
+              LinkedIn
               <span className="sr-only"> (opens in a new tab)</span>
             </a>
           </div>
         </div>
-
-        <SectionCard title="Education">
-          {content.education.map((edu, i) => (
-            <ExperienceRow
-              key={i}
-              id={`exp-edu-${i}`}
-              logo={edu.logo}
-              title={edu.school}
-              subtitle={edu.degree}
-              location={edu.location}
-              dates={edu.dates}
-              bullets={edu.bullets}
-              stats={edu.stats}
-              showDuration={false}
-              isOpen={openKey === `edu-${i}`}
-              onToggle={() => toggle(`edu-${i}`)}
-            />
-          ))}
-        </SectionCard>
-
-        <SectionCard title="Work Experience">
-          <RoleList sectionKey="work" roles={workRoles} openKey={openKey} onToggle={toggle} />
-        </SectionCard>
-
-        <SectionCard title="Leadership & Involvement">
-          <RoleList sectionKey="lead" roles={leadershipRoles} openKey={openKey} onToggle={toggle} />
-        </SectionCard>
-
-        <SectionCard title="Skills">
-          <div className="py-4 px-4">
-            <ul className="flex flex-wrap gap-2">
-              {content.skills.map((s) => (
-                <li key={s} className="text-sm bg-white/5 border border-white/15 text-white px-3 py-1 rounded-lg">
-                  {s}
-                </li>
-              ))}
-            </ul>
-          </div>
-        </SectionCard>
-
-      </div>
-    </section>
+      </section>
+    </div>
   );
 }

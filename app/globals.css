@@ -1,7 +1,12 @@
 /* Hallmark · checked: 2026-11-25 · genre: atmospheric (inferred: music tech, dark animated canvas)
  * floor: 0 FAIL (was 43) · reflex: 0 (was 5) · fixed: 2b, 4, 7b, 10a, 11, 19, 26a, 29, 33, 34, 38i, 48, 54, 62, 63, 67, F16 · structural: printed (1, 42, 58, 78)
  * built: the project · redesign: polish · v2.0.0
+ * /experience · shape: Index-First (resume record) · genre: atmospheric · theme: brand · redesign: full · hero: Banner · nav: kept · footer: kept
+ * signature: a career timeline, one bar per role from 2022 to 2027, so the overlap reads at a glance
+ * paper: #050a07 / #0b1410 / #121e18 · accent: #4ade80 · display: Poppins · body: Poppins · fingerprint: Hanging|Rows full width|Hairline|Solid|Margin-aligned|None
 */
+/* Hallmark · dropped onClick={() => onToggle(key)}, onToggle={() => onToggle(key)}, onToggle={() => toggle(`edu-${i}`)}, onToggle={onToggle} · rewired, not removed: every Experience role row still opens and closes, now keyed by the role instead of its position, and Education links to its Full details page */
+/* Hallmark · pre-emit critique: P3 H3 E3 S4 R3 V4 · weakest: H (hero), a Banner of head, line and two actions, kept short so Education shows above the fold */
 /* Hallmark · waive 29 · the headshot halo, the current-role dot, the haze behind Experience heads, the photo lightbox scrim · the Experience timeline dot marks the Present role, the haze keeps Experience headings readable, the scrim holds focus on an open photo */
 @import "tailwindcss";
 
@@ -33,6 +38,21 @@
   --color-accent-deep: #052e16; /* green-950 */
   --color-accent-dark: #14532d; /* green-900 */
   --color-accent-ink: #04120a;  /* text on a solid green button */
+
+  /* Surfaces and rules for solid panels (no glass): paper is the page, paper-2 a panel, paper-3 a raised or hovered row. */
+  --color-paper: #050a07;
+  --color-paper-2: #0b1410;
+  --color-paper-3: #121e18;
+  --color-ink: #ecf5ef;
+  --color-rule: #23302a;
+  --color-focus: #4ade80;
+
+  /* Hallmark type scale for display sizes (does not replace Tailwind's text-sm..text-3xl). */
+  --text-display: clamp(2.75rem, 5vw + 1rem, 5.25rem);
+  --text-display-s: clamp(2.25rem, 4vw + 0.5rem, 3.75rem);
+  --text-section: clamp(2rem, 2.5vw + 1rem, 3.5rem);
+  --text-title: clamp(1.25rem, 0.75vw + 0.875rem, 1.625rem);
+  --text-lead: clamp(1.125rem, 0.35vw + 1rem, 1.375rem);
 }
 
 html {
