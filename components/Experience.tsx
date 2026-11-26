@@ -34,7 +34,7 @@ const firstYear = Math.floor(
 );
 
 // One solid surface per section (no glass), one primary button style, one outlined style.
-// Same surface as the home page panels; the timeline and the closing band override it on purpose.
+// Same surface as the home page panels; only the timeline overrides it, on purpose.
 const panel = cn(cardSurface, "px-6 py-10 sm:px-10 lg:px-14 lg:py-14");
 const primaryBtn =
   "inline-flex items-center gap-2 rounded-xl bg-green-500 px-5 py-3 text-sm font-semibold text-accent-ink transition-[background-color,transform] duration-200 hover:bg-green-400 active:scale-[0.97] motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-green-300 focus-visible:ring-offset-2 focus-visible:ring-offset-paper";
@@ -404,7 +404,7 @@ export default function Experience() {
       </section>
 
       {/* 6. Skills beside the close: the tools, then the hero's actions once more */}
-      <section aria-labelledby="skills-head" className={cn(panel, "mt-16 grid gap-12 border-transparent bg-paper-3 lg:mt-28 lg:grid-cols-12 lg:gap-8")}>
+      <section aria-labelledby="skills-head" className={cn(panel, "mt-16 grid gap-12 lg:mt-28 lg:grid-cols-12 lg:gap-8")}>
         <div className="lg:col-span-7">
           <h2 id="skills-head" className="mb-6 text-section font-bold leading-[1.05] tracking-tight text-white">Skills</h2>
           <ul className="flex flex-wrap gap-2.5">
