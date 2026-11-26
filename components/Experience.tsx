@@ -235,9 +235,14 @@ function OrgGroup({ org, roles, openKey, onToggle }: { org: string; roles: Role[
           <h3 className="text-lg font-semibold leading-snug text-white">{org}</h3>
         </div>
       </div>
-      <ol className="ml-[2.125rem] border-l border-green-500/40 pl-[calc(1.625rem-1px)]">
-        {roles.map((role) => (
+      <ol className="ml-[2.125rem] pl-[calc(1.625rem-1px)]">
+        {roles.map((role, i) => (
           <li key={role.slug} id={`role-${role.slug}`} className="relative scroll-mt-28">
+            {/* The rail: from the logo down to the last role's dot, never past it */}
+            <span
+              className={cn("absolute -left-[calc(1.625rem-1px)] top-0 w-px -translate-x-1/2 bg-green-500/40", i === roles.length - 1 ? "h-8" : "bottom-0")}
+              aria-hidden="true"
+            />
             {/* The rail's dot, on the line beside the title; filled for a current role */}
             <span
               className={cn(
