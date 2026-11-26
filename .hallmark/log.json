@@ -2,6 +2,22 @@
  {
   "mode": "redesign",
   "depth": "full",
+  "scope": "component",
+  "target": "components/ExperienceTimeline.tsx",
+  "genre": "atmospheric",
+  "theme": "brand",
+  "shape": "single-line milestone timeline",
+  "signature": "one line from 2022 to today, a dot where each role began, its span lit on hover or focus",
+  "sections": [
+   "Timeline"
+  ],
+  "waived": [],
+  "prompt": "experience timeline as one line instead of a gantt chart",
+  "date": "2026-11-26"
+ },
+ {
+  "mode": "redesign",
+  "depth": "full",
   "scope": "page",
   "route": "/experience",
   "genre": "atmospheric",
