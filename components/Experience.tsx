@@ -1,7 +1,6 @@
 "use client";
 
 import { useState } from "react";
-import Link from "next/link";
 import { useReducedMotion } from "framer-motion";
 import { content } from "@/config/content";
 import { cn } from "@/lib/utils";
@@ -42,8 +41,6 @@ const secondaryBtn =
   "inline-flex items-center gap-2 rounded-xl border border-green-400/50 px-5 py-3 text-sm font-medium text-green-300 transition-colors duration-200 hover:bg-green-500/10 hover:text-white active:bg-green-500/15 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-green-300 focus-visible:ring-offset-2 focus-visible:ring-offset-paper";
 const rowButton =
   "group grid w-full items-center gap-x-4 gap-y-1 rounded-xl px-3 text-left transition-colors duration-150 hover:bg-paper-3 active:bg-paper-3 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-green-400 focus-visible:ring-inset";
-const detailsLink =
-  "inline-flex rounded-sm text-sm font-medium text-green-300 underline decoration-green-300/40 underline-offset-4 transition-colors hover:text-white hover:decoration-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-green-400 focus-visible:ring-offset-2 focus-visible:ring-offset-black";
 
 const resumeIcon = (
   <svg className="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
@@ -114,7 +111,7 @@ function Details({ role, id, inset = true }: { role: Role; id: string; inset?: b
         </dl>
       )}
       {role.bullets.length > 0 && (
-        <ul className="mb-5 max-w-[75ch] space-y-2.5">
+        <ul className="max-w-[75ch] space-y-2.5">
           {role.bullets.map((b) => (
             <li key={b} className="flex items-start gap-3 text-muted leading-relaxed">
               <span className="mt-[0.6rem] h-1.5 w-1.5 flex-shrink-0 rounded-full bg-green-400" aria-hidden="true" />
@@ -123,9 +120,6 @@ function Details({ role, id, inset = true }: { role: Role; id: string; inset?: b
           ))}
         </ul>
       )}
-      <Link href={`/experience/${role.slug}`} className={detailsLink}>
-        Full details for {role.title}
-      </Link>
     </div>
   );
 }
@@ -338,11 +332,6 @@ export default function Experience() {
                 </div>
               ))}
             </dl>
-            <p className="mt-6">
-              <Link href={`/experience/${educationSlug}`} className={detailsLink}>
-                Full details for {education.school}
-              </Link>
-            </p>
           </div>
           <dl className="grid grid-cols-3 self-start divide-x divide-rule lg:col-span-5">
             {education.stats.map((s) => (
