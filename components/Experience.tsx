@@ -23,7 +23,19 @@ type Role = {
   bullets: string[];
 };
 
-const workRoles: Role[] = content.experience.map((e) => ({ ...e, org: e.company, slug: entrySlug(e.title, e.company) }));
+/** Current roles first (longest-running first), then past roles by when they ended, most recent first. */
+function byRecency(a: Role, b: Role) {
+  const ca = isCurrent(a.dates), cb = isCurrent(b.dates);
+  if (ca !== cb) return ca ? -1 : 1;
+  const ma = rangeMonths(a.dates), mb = rangeMonths(b.dates);
+  if (!ma || !mb) return 0;
+  if (ca) return ma.start - mb.start;
+  return mb.end - ma.end || mb.start - ma.start;
+}
+
+const workRoles: Role[] = content.experience
+  .map((e) => ({ ...e, org: e.company, slug: entrySlug(e.title, e.company) }))
+  .sort(byRecency);
 const leadershipRoles: Role[] = content.leadership.map((l) => ({ ...l, slug: entrySlug(l.title, l.org) }));
 const education = content.education[0];
 const educationSlug = entrySlug(education.school, education.degree);
