@@ -164,7 +164,7 @@ function IndexRow({ role, isOpen, onToggle, lead, compact }: { role: Role; isOpe
   );
   const grid = compact
     ? "grid-cols-[auto_minmax(0,1fr)_auto]"
-    : "grid-cols-[auto_minmax(0,1fr)_auto] md:grid-cols-[auto_minmax(0,1fr)_auto_9rem_auto] md:gap-x-8";
+    : "grid-cols-[auto_minmax(0,1fr)_auto] md:grid-cols-[auto_minmax(0,1fr)_17rem_9rem_auto] md:gap-x-8";
 
   return (
     <li id={`role-${role.slug}`} className="scroll-mt-28 border-t border-rule first:border-t-0">
