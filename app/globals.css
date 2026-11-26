@@ -6,6 +6,7 @@
  * paper: #050a07 / #0b1410 / #121e18 · accent: #4ade80 · display: Poppins · body: Poppins · fingerprint: Hanging|Rows full width|Hairline|Solid|Margin-aligned|None
 */
 /* Hallmark · dropped onClick={() => onToggle(key)}, onToggle={() => onToggle(key)}, onToggle={() => toggle(`edu-${i}`)}, onToggle={onToggle} · rewired, not removed: every Experience role row still opens and closes, now keyed by the role instead of its position, and Education links to its Full details page */
+/* Hallmark · dropped onFocus={() => setActive(e.slug)} · rewired, not removed: focusing an Experience timeline role still lights its span, and now also remembers it for the arrow keys */
 /* Hallmark · pre-emit critique: P3 H3 E3 S4 R3 V4 · weakest: H (hero), a Banner of head, line and two actions, kept short so Education shows above the fold */
 /* Hallmark · waive 29 · the headshot halo, the photo lightbox scrim · the halo frames the one photo on the home page, the scrim holds focus on an open photo */
 @import "tailwindcss";
