@@ -60,7 +60,8 @@ function buildEntries(now: Date): Entry[] {
 // Layout is computed for the chart's minimum width; wider screens only add room between labels.
 const TRACK_W = 1120; // px
 const LABEL_W = 184; // px
-const LANE_H = 76; // px between label rows
+const LANE_H = 92; // px between label rows (room for a two-line org and a two-line role)
+const QUIET_W = 16; // % of the line given to the quiet years before the busy stretch
 const STEM = 22; // px from the line to the nearest label row
 
 type Placed = Entry & { x: number; labelLeft: number; side: "above" | "below"; lane: number };
@@ -97,7 +98,20 @@ export default function ExperienceTimeline({ onSelect }: { onSelect: (slug: stri
   useEffect(() => {
     const el = scroller.current;
     const chart = el?.firstElementChild as HTMLElement | null;
-    if (el && chart) el.scrollLeft = chart.offsetWidth - el.clientWidth;
+    if (!el || !chart) return;
+    // Scroll to the end, then back off until no label is cut by the left edge.
+    const labels = [...chart.querySelectorAll<HTMLElement>("a[data-label]")].map((a) => ({ left: a.offsetLeft, right: a.offsetLeft + a.offsetWidth }));
+    let target = chart.offsetWidth - el.clientWidth;
+    for (let moved = true; moved; ) {
+      moved = false;
+      for (const l of labels) {
+        if (l.left < target && l.right > target) {
+          target = l.left;
+          moved = true;
+        }
+      }
+    }
+    el.scrollLeft = Math.max(0, target - 8);
   }, []);
 
   const now = new Date();
@@ -106,8 +120,25 @@ export default function ExperienceTimeline({ onSelect }: { onSelect: (slug: stri
   const firstYear = Math.floor(Math.min(...entries.map((e) => e.start)) / 12);
   const lastYear = Math.floor(Math.max(today, ...entries.map((e) => e.end)) / 12);
   const min = firstYear * 12;
-  const span = (lastYear + 1) * 12 - min;
-  const pct = (m: number) => Math.min(100, Math.max(0, ((m - min) / span) * 100));
+  const max = (lastYear + 1) * 12;
+  // The years before the third role are quiet; squeeze them so the busy years get the room.
+  const breakAt = Math.max(min, Math.floor((entries[2]?.start ?? min) / 12) * 12);
+  const pct = (m: number) => {
+    const c = Math.min(max, Math.max(min, m));
+    if (breakAt <= min) return ((c - min) / (max - min)) * 100;
+    return c < breakAt ? ((c - min) / (breakAt - min)) * QUIET_W : QUIET_W + ((c - breakAt) / (max - breakAt)) * (100 - QUIET_W);
+  };
+  const [focusIdx, setFocusIdx] = useState(0);
+  const labelRefs = useRef<(HTMLAnchorElement | null)[]>([]);
+  // One tab stop for the whole chart; arrow keys move between roles.
+  const onKey = (ev: React.KeyboardEvent, i: number) => {
+    const last = labelRefs.current.length - 1;
+    const next = ev.key === "ArrowRight" || ev.key === "ArrowDown" ? Math.min(last, i + 1) : ev.key === "ArrowLeft" || ev.key === "ArrowUp" ? Math.max(0, i - 1) : ev.key === "Home" ? 0 : ev.key === "End" ? last : null;
+    if (next === null) return;
+    ev.preventDefault();
+    setFocusIdx(next);
+    labelRefs.current[next]?.focus();
+  };
   const years = Array.from({ length: lastYear - firstYear + 1 }, (_, i) => firstYear + i);
 
   const { placed, above, below } = place(entries, pct);
@@ -120,9 +151,10 @@ export default function ExperienceTimeline({ onSelect }: { onSelect: (slug: stri
       {/* Legend: filled and hollow dots tell the kinds apart, not colour alone */}
       <figcaption className="mb-6 flex flex-wrap items-center gap-x-6 gap-y-2 text-sm text-muted">
         <span className="inline-flex items-center gap-2"><span className="h-3 w-3 rounded-full bg-green-400" aria-hidden="true" />Work</span>
-        <span className="inline-flex items-center gap-2"><span className="h-3 w-3 rounded-full border-2 border-green-400 bg-paper-2" aria-hidden="true" />Leadership</span>
+        <span className="inline-flex items-center gap-2"><span className="h-3 w-3 rounded-full border-2 border-green-400 bg-accent-deep" aria-hidden="true" />Leadership</span>
         <span className="inline-flex items-center gap-2"><span className="h-4 w-px border-l border-dashed border-green-300" aria-hidden="true" />Today</span>
         <span className="text-subtle">Hover or focus a role to see how long it ran.</span>
+        <span className="sr-only">Use the arrow keys to move between roles.</span>
         <span className="text-subtle lg:hidden">Scroll sideways for earlier years.</span>
       </figcaption>
 
@@ -150,8 +182,19 @@ export default function ExperienceTimeline({ onSelect }: { onSelect: (slug: stri
           ))}
           <div className="absolute w-px border-l border-dashed border-green-300/80" style={{ left: `${pct(today + 0.5)}%`, top: axisY - 18, height: 36 }} aria-hidden="true" />
 
+          {/* Break mark where the quiet early years are squeezed */}
+          {breakAt > min && (
+            <span
+              className="absolute -translate-x-1/2 -translate-y-1/2 bg-accent-deep px-1 text-sm font-semibold leading-none text-subtle"
+              style={{ left: `${QUIET_W}%`, top: axisY }}
+              aria-hidden="true"
+            >
+              {"//"}
+            </span>
+          )}
+
           <ol className="m-0 list-none p-0">
-            {placed.map((e) => {
+            {placed.map((e, i) => {
               const isActive = active === e.slug;
               const labelTop = e.side === "above" ? axisY - STEM - (e.lane + 1) * LANE_H + 12 : axisY + STEM + 14 + e.lane * LANE_H;
               const stemTop = e.side === "above" ? labelTop + LANE_H - 18 : axisY + 6;
@@ -168,7 +211,7 @@ export default function ExperienceTimeline({ onSelect }: { onSelect: (slug: stri
                   <span
                     className={cn(
                       "absolute h-3 w-3 -translate-x-1/2 -translate-y-1/2 rounded-full",
-                      e.kind === "work" ? "bg-green-400" : "border-2 border-green-400 bg-paper-2",
+                      e.kind === "work" ? "bg-green-400" : "border-2 border-green-400 bg-accent-deep",
                       isActive && "ring-4 ring-green-400/30",
                     )}
                     style={{ left: `${e.x}%`, top: axisY }}
@@ -176,6 +219,12 @@ export default function ExperienceTimeline({ onSelect }: { onSelect: (slug: stri
                   />
                   {/* The label: a link that opens this role in the list below */}
                   <a
+                    ref={(el) => {
+                      labelRefs.current[i] = el;
+                    }}
+                    data-label
+                    tabIndex={i === focusIdx ? 0 : -1}
+                    onKeyDown={(ev) => onKey(ev, i)}
                     href={`#role-${e.slug}`}
                     onClick={(ev) => {
                       ev.preventDefault();
@@ -183,19 +232,22 @@ export default function ExperienceTimeline({ onSelect }: { onSelect: (slug: stri
                     }}
                     onMouseEnter={() => setActive(e.slug)}
                     onMouseLeave={() => setActive(null)}
-                    onFocus={() => setActive(e.slug)}
+                    onFocus={() => {
+                      setActive(e.slug);
+                      setFocusIdx(i);
+                    }}
                     onBlur={() => setActive(null)}
                     aria-label={`${e.label}, ${e.org}, ${displayRange(e.dates)}${e.current ? ", current" : ""}`}
                     className={cn(
-                      "absolute z-10 flex items-start gap-2 rounded-lg border px-2 py-1.5 transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-green-300",
-                      isActive ? "border-green-400/60 bg-paper-3" : "border-transparent bg-paper-2 hover:bg-paper-3",
+                      "absolute z-10 flex items-start gap-2 rounded-lg border px-2 py-1.5 transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-green-300 focus-visible:ring-offset-2 focus-visible:ring-offset-accent-deep",
+                      isActive ? "border-green-400/60 bg-accent-dark" : "border-transparent bg-accent-deep hover:bg-accent-dark",
                     )}
                     style={{ left: `${e.labelLeft}%`, top: labelTop, width: LABEL_W }}
                   >
                     <OrgLogo src={e.logo} name={e.org} size={20} className="mt-0.5 flex-shrink-0" />
                     <span className="flex min-w-0 flex-col">
                       <span className="text-sm font-semibold leading-snug text-ink line-clamp-2" title={e.org}>{e.org}</span>
-                      <span className="block truncate text-xs text-subtle">{e.label}</span>
+                      <span className="text-xs leading-snug text-subtle line-clamp-2">{e.label}</span>
                     </span>
                   </a>
                 </li>

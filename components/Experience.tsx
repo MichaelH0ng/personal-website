@@ -151,7 +151,8 @@ function IndexRow({ role, isOpen, onToggle, lead, compact }: { role: Role; isOpe
           <p className="text-sm text-subtle">{role.location}</p>
         </div>
       )}
-      <div className={cn("hidden text-right", !compact && "md:block")}>
+      <div className={cn("hidden text-right", !compact && "md:block", isOpen && "md:invisible")}>
+        {!top && isCurrent(role.dates) && <p className="text-sm font-medium text-green-300">Current role</p>}
         {top && (
           <>
             <p className={cn("font-bold leading-none text-green-300 tabular-nums", lead ? "text-3xl" : "text-2xl")}>{top.value}</p>
@@ -244,7 +245,7 @@ function OrgTimeline({ org, roles, openKey, onToggle }: { org: string; roles: Ro
 }
 
 export default function Experience() {
-  const [openKey, setOpenKey] = useState<string | null>(workRoles[0]?.slug ?? null);
+  const [openKey, setOpenKey] = useState<string | null>(null);
   const shouldReduceMotion = useReducedMotion() ?? false;
 
   const scrollTo = (slug: string) =>
@@ -271,11 +272,19 @@ export default function Experience() {
     .filter((b) => !/^gpa\b/i.test(b))
     .map((b) => {
       const [label, ...rest] = b.split(": ");
-      return rest.length ? { label, value: rest.join(": ") } : { label: "", value: b };
-    });
+      if (!rest.length) return { label: "", value: b };
+      // Drop honors already set large as figures (Dean's List, President's List) so they aren't said twice.
+      const value = rest
+        .join(": ")
+        .split(", ")
+        .filter((part) => !education.stats.some((st) => part.toLowerCase().startsWith(st.label.toLowerCase())))
+        .join(", ");
+      return { label, value };
+    })
+    .filter((r) => r.value);
 
   return (
-    <div id="experience" className="mx-auto max-w-[90rem] space-y-8 px-6 pb-24 pt-10 sm:px-10 lg:space-y-10 lg:px-16 lg:pt-14">
+    <div id="experience" className="mx-auto max-w-[90rem] px-6 pb-24 pt-10 sm:px-10 lg:px-16 lg:pt-14">
       {/* 1. Hero (Banner): the head, one line, the two actions a recruiter wants */}
       <header className={cn(panel, "grid items-end gap-8 lg:grid-cols-[minmax(0,1fr)_auto]")}>
         <div>
@@ -299,7 +308,7 @@ export default function Experience() {
       </header>
 
       {/* 2. Education (Split + Figures): the degree on the left, the three numbers set large on the right */}
-      <section id="education" aria-labelledby="education-head" className={cn(panel, "scroll-mt-28")}>
+      <section id="education" aria-labelledby="education-head" className={cn(panel, "mt-6 scroll-mt-28")}>
         <SectionHead id="education-head" title="Education" />
         <div className="grid gap-10 lg:grid-cols-12 lg:gap-8">
           <div className="lg:col-span-7">
@@ -340,13 +349,13 @@ export default function Experience() {
       </section>
 
       {/* 3. The signature: every role on one timeline */}
-      <section aria-labelledby="timeline-head" className={panel}>
-        <SectionHead id="timeline-head" title={`Every role since ${firstYear}`} line="Each dot marks where a role began. Pick one to open it below." />
+      <section aria-labelledby="timeline-head" className={cn(panel, "mt-16 border-green-500/25 bg-accent-deep lg:mt-28")}>
+        <SectionHead id="timeline-head" title={`Where I've been since ${firstYear}`} line="Each dot marks where a role began. Pick one to open it below." />
         <ExperienceTimeline onSelect={select} />
       </section>
 
       {/* 4. Work (Index): full-width rows, the first opened as the example */}
-      <section aria-labelledby="work-head" className={panel}>
+      <section aria-labelledby="work-head" className={cn(panel, "mt-16 lg:mt-28")}>
         <SectionHead id="work-head" title="Work" line={`${workRoles.length} roles, newest first. Open any row for the numbers.`} />
         <ul className="-mx-3">
           {workGroups.map((g, gi) =>
@@ -362,7 +371,7 @@ export default function Experience() {
       </section>
 
       {/* 5. Leadership: the biggest org on a full-width rail, the rest side by side beneath it */}
-      <section aria-labelledby="lead-head" className={panel}>
+      <section aria-labelledby="lead-head" className={cn(panel, "mt-6")}>
         <SectionHead id="lead-head" title="Leadership & involvement" line={`${leadershipRoles.length} roles across ${leadGroups.length} organizations.`} />
         <div className="space-y-10">
           {leadLeft && (
@@ -393,12 +402,12 @@ export default function Experience() {
       </section>
 
       {/* 6. Skills beside the close: the tools, then the hero's actions once more */}
-      <section aria-labelledby="skills-head" className={cn(panel, "grid gap-12 lg:grid-cols-12 lg:gap-8")}>
+      <section aria-labelledby="skills-head" className={cn(panel, "mt-16 grid gap-12 border-transparent bg-paper-3 lg:mt-28 lg:grid-cols-12 lg:gap-8")}>
         <div className="lg:col-span-7">
           <h2 id="skills-head" className="mb-6 text-section font-bold leading-[1.05] tracking-tight text-white">Skills</h2>
           <ul className="flex flex-wrap gap-2.5">
             {content.skills.map((s) => (
-              <li key={s} className="rounded-lg border border-rule bg-paper-3 px-3.5 py-1.5 text-white">
+              <li key={s} className="rounded-lg border border-rule bg-paper-2 px-3.5 py-1.5 text-white">
                 {s}
               </li>
             ))}
