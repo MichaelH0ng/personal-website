@@ -341,7 +341,7 @@ export default function Experience() {
 
       {/* 3. The signature: every role on one timeline */}
       <section aria-labelledby="timeline-head" className={panel}>
-        <SectionHead id="timeline-head" title={`Every role since ${firstYear}`} line="Pick any bar to open that role below." />
+        <SectionHead id="timeline-head" title={`Every role since ${firstYear}`} line="One bar per organization. Pick a bar to open your latest role there." />
         <ExperienceTimeline onSelect={select} />
       </section>
 
