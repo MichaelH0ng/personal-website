@@ -4,7 +4,7 @@ import { useState } from "react";
 import { useReducedMotion } from "framer-motion";
 import { content } from "@/config/content";
 import { cn } from "@/lib/utils";
-import { groupByOrg, isCurrent, rangeDuration, rangeMonths, spanDuration, displayRange } from "@/lib/experience";
+import { groupByOrg, isCurrent, rangeDuration, rangeMonths, displayRange } from "@/lib/experience";
 import { entrySlug } from "@/lib/slugs";
 import OrgLogo from "@/components/OrgLogo";
 import { cardSurface } from "@/components/GlassCard";
@@ -215,16 +215,12 @@ function SingleRole({ role, isOpen, onToggle }: { role: Role; isOpen: boolean; o
 
 /** Several roles at one org: the org once, then each role on a rail, in the same columns as every other row. */
 function OrgGroup({ org, roles, openKey, onToggle }: { org: string; roles: Role[]; openKey: string | null; onToggle: (slug: string) => void }) {
-  const span = spanDuration(roles.map((r) => r.dates));
   return (
     <li className="border-t border-rule pt-5 first:border-t-0">
       <div className="flex items-center gap-4 px-3">
         <OrgLogo src={roles[0].logo} name={org} size={44} />
         <div className="min-w-0">
           <h3 className="text-lg font-semibold leading-snug text-white">{org}</h3>
-          <p className="text-muted" suppressHydrationWarning>
-            {roles.length} roles{span && `, ${span}`}
-          </p>
         </div>
       </div>
       <ol className="ml-[2.125rem] border-l border-green-500/40 pl-[calc(1.625rem-1px)]">
