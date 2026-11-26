@@ -223,7 +223,7 @@ function OrgGroup({ org, roles, openKey, onToggle }: { org: string; roles: Role[
         <div className="min-w-0">
           <h3 className="text-lg font-semibold leading-snug text-white">{org}</h3>
           <p className="text-muted" suppressHydrationWarning>
-            {roles.length} roles{span && `, ${span}`}, {roles[0].location}
+            {roles.length} roles{span && `, ${span}`}
           </p>
         </div>
       </div>
@@ -242,7 +242,7 @@ function OrgGroup({ org, roles, openKey, onToggle }: { org: string; roles: Role[
               role={role}
               isOpen={openKey === role.slug}
               onToggle={() => onToggle(role.slug)}
-              showPlace={false}
+              showPlace
               head={<h4 className="text-lg font-semibold leading-snug text-white">{role.title}</h4>}
             />
           </li>
