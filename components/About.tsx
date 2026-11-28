@@ -164,7 +164,7 @@ export default function About() {
 
       {/* Interests */}
       <motion.section aria-labelledby="interests-head" className={cn(panel, "mt-6")} {...reveal}>
-        <h2 id="interests-head" className={`${sectionHead} mb-8`}>Outside of class</h2>
+        <h2 id="interests-head" className={`${sectionHead} mb-8`}>Hobbies</h2>
         <InterestsPanel interests={content.interests} />
       </motion.section>
 
