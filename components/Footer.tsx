@@ -1,14 +1,6 @@
-import Link from "next/link";
-import { content, showProjects } from "@/config/content";
+import { content } from "@/config/content";
 import { emailIcon, linkedinIcon } from "@/components/ui";
 
-const quickLinks = [
-  { label: "Home", href: "/" },
-  { label: "About", href: "/about" },
-  { label: "Experience", href: "/experience" },
-  ...(showProjects ? [{ label: "Projects", href: "/projects" }] : []),
-  { label: "Contact", href: "/contact" },
-];
 
 const instagramIcon = (
   <svg className="h-4 w-4" fill="currentColor" viewBox="0 0 24 24" aria-hidden="true">
@@ -16,34 +8,20 @@ const instagramIcon = (
   </svg>
 );
 
-const linkClass =
-  "rounded-sm text-muted transition-colors duration-150 hover:text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-green-400 focus-visible:ring-offset-2 focus-visible:ring-offset-black";
 const iconClass =
   "flex h-10 w-10 items-center justify-center rounded-lg text-muted transition-colors duration-150 hover:bg-accent-deep hover:text-ink active:bg-accent-dark focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-green-400 focus-visible:ring-offset-2 focus-visible:ring-offset-black";
 
-/** One quiet band: the name, the pages, and the ways to reach me. */
+/** One quiet band: the name and the ways to reach me. */
 export default function Footer() {
   return (
     <footer className="border-t border-rule bg-black">
-      <div className="mx-auto flex max-w-[90rem] flex-col gap-6 px-6 py-10 sm:px-10 md:flex-row md:items-center md:justify-between lg:px-16">
+      <div className="mx-auto flex max-w-[90rem] flex-col gap-4 px-6 py-10 sm:px-10 md:flex-row md:items-center md:justify-between lg:px-16">
         <div>
           <p className="text-2xl italic leading-none text-accent-soft" style={{ fontFamily: "var(--font-playfair)" }}>
             {content.name}
           </p>
           <p className="mt-2 text-sm text-subtle">© {new Date().getFullYear()}, {content.location}</p>
         </div>
-
-        <nav aria-label="Footer">
-          <ul className="flex flex-wrap gap-x-6 gap-y-2 text-sm">
-            {quickLinks.map((link) => (
-              <li key={link.href}>
-                <Link href={link.href} className={linkClass}>
-                  {link.label}
-                </Link>
-              </li>
-            ))}
-          </ul>
-        </nav>
 
         <ul className="-ml-2.5 flex gap-1 md:ml-0 md:-mr-2.5">
           <li>
