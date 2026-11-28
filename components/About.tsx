@@ -6,7 +6,8 @@ import { motion, useMotionValue, useSpring, useTransform, useReducedMotion } fro
 import { content } from "@/config/content";
 import { InterestsPanel } from "@/components/InterestsPanel";
 import Masonry from "@/components/Masonry";
-import GlassCard from "@/components/GlassCard";
+import GlassCard, { cardSurface } from "@/components/GlassCard";
+import { cn } from "@/lib/utils";
 import SectionHeading from "@/components/SectionHeading";
 
 const galleryItems = [
@@ -71,8 +72,8 @@ const quickFacts = [
 function TiltPhoto({ reduceMotion }: { reduceMotion: boolean }) {
   const x = useMotionValue(0);
   const y = useMotionValue(0);
-  const rotateX = useSpring(useTransform(y, [-0.5, 0.5], [12, -12]), { stiffness: 300, damping: 30 });
-  const rotateY = useSpring(useTransform(x, [-0.5, 0.5], [-12, 12]), { stiffness: 300, damping: 30 });
+  const rotateX = useSpring(useTransform(y, [-0.5, 0.5], [6, -6]), { stiffness: 300, damping: 30 });
+  const rotateY = useSpring(useTransform(x, [-0.5, 0.5], [-6, 6]), { stiffness: 300, damping: 30 });
 
   const handleMouseMove = (e: React.MouseEvent<HTMLDivElement>) => {
     if (reduceMotion) return;
@@ -82,163 +83,96 @@ function TiltPhoto({ reduceMotion }: { reduceMotion: boolean }) {
   };
 
   return (
-    <div style={{ perspective: "1000px" }} className="rounded-2xl min-h-[280px]">
-        <motion.div
-          onMouseMove={handleMouseMove}
-          onMouseLeave={() => { x.set(0); y.set(0); }}
-          style={{
-            rotateX,
-            rotateY,
-            transformStyle: "preserve-3d",
-            background: "linear-gradient(135deg, var(--color-accent), var(--color-accent-soft), var(--color-accent-mid), var(--color-accent), var(--color-accent-soft), var(--color-accent-mid))",
-            backgroundSize: "300% 300%",
-            animation: reduceMotion ? "none" : "gradientShift 5s ease infinite",
-          }}
-          className="rounded-2xl p-[2px] shadow-lg min-h-[280px] h-full"
-        >
-          <div className="relative rounded-[14px] overflow-hidden h-full min-h-[280px]">
-            <Image
-              src="/about-photo.jpg"
-              alt="Michael Hong smiling outdoors"
-              fill
-              sizes="(min-width: 1024px) 480px, 100vw"
-              className="object-cover object-center"
-            />
-          </div>
-        </motion.div>
-      </div>
+    <div style={{ perspective: "1000px" }} className="min-h-[280px] rounded-2xl">
+      <motion.div
+        onMouseMove={handleMouseMove}
+        onMouseLeave={() => { x.set(0); y.set(0); }}
+        style={{ rotateX, rotateY, transformStyle: "preserve-3d" }}
+        className="relative h-full min-h-[280px] overflow-hidden rounded-2xl border border-green-500/30 shadow-[var(--shadow-lift)]"
+      >
+        <Image
+          src="/about-photo.jpg"
+          alt="Michael Hong smiling outdoors"
+          fill
+          sizes="(min-width: 1024px) 480px, 100vw"
+          className="object-cover object-center"
+        />
+      </motion.div>
+    </div>
   );
 }
 
-function SectionDivider() {
-  return <div className="my-16 h-px w-full bg-gradient-to-r from-transparent via-green-500/25 to-transparent" aria-hidden="true" />;
-}
+/** The one reveal each section gets: a short rise as it scrolls into view. */
+const reveal = {
+  initial: { opacity: 0, y: 24 },
+  whileInView: { opacity: 1, y: 0 },
+  viewport: { once: true, margin: "-40px" },
+  transition: { duration: 0.5, ease: "easeOut" },
+} as const;
+
+const primaryButton =
+  "mt-6 inline-flex items-center gap-2 rounded-xl bg-green-500 px-5 py-3 text-sm font-semibold text-accent-ink transition-[background-color,transform] duration-200 hover:bg-green-400 active:scale-[0.97] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-green-300 focus-visible:ring-offset-2 focus-visible:ring-offset-black";
 
 export default function About() {
   const shouldReduceMotion = useReducedMotion() ?? false;
 
   return (
-    <section id="about" className="relative py-20 overflow-hidden">
+    <section id="about" className="relative overflow-hidden py-20">
+      <div id="about-content" className="relative mx-auto max-w-5xl px-6">
 
-      <div id="about-content" className="relative max-w-5xl mx-auto px-6">
+        <SectionHeading title="About me" as="h1" className="mb-12" />
 
-        {/* Header */}
-        <SectionHeading title="About Me" as="h1" className="mb-12" />
-
-        {/* Photo + Bio grid */}
-        <div className="grid lg:grid-cols-2 gap-6 items-stretch">
-
-          <motion.div
-            className="flex flex-col gap-4"
-            initial={{ opacity: 0, x: -24 }}
-            whileInView={{ opacity: 1, x: 0 }}
-            viewport={{ once: true, margin: "-80px" }}
-            transition={{ duration: 0.5, ease: "easeOut" }}
-          >
+        {/* Photo + bio */}
+        <motion.div className="grid items-stretch gap-6 lg:grid-cols-2" {...reveal}>
+          <div className="flex flex-col gap-4">
             <TiltPhoto reduceMotion={shouldReduceMotion} />
 
-            {/* Highlights card */}
-            <GlassCard className="flex-1 p-5">
-              <h2 className="text-sm font-semibold text-green-300 mb-4">Highlights</h2>
-              <ul className="flex flex-col gap-3">
+            <GlassCard className="flex-1 p-6">
+              <h2 className="mb-4 text-sm font-semibold text-accent-soft">Highlights</h2>
+              <ul className="flex list-disc flex-col gap-3 pl-5 text-sm text-muted marker:text-accent">
                 {content.about.highlights.map((item, i) => (
-                  <motion.li
-                    key={i}
-                    className="flex items-start gap-3 text-sm text-muted"
-                    initial={{ opacity: 0, x: -12 }}
-                    whileInView={{ opacity: 1, x: 0 }}
-                    viewport={{ once: true }}
-                    transition={{ duration: 0.35, delay: i * 0.07, ease: "easeOut" }}
-                  >
-                    <span className="mt-1.5 w-1.5 h-1.5 rounded-full bg-green-500 flex-shrink-0" />
-                    {item}
-                  </motion.li>
+                  <li key={i} className="pl-1">{item}</li>
                 ))}
               </ul>
             </GlassCard>
-          </motion.div>
+          </div>
 
-          {/* Bio card */}
-          <motion.div
-            initial={{ opacity: 0, x: 24 }}
-            whileInView={{ opacity: 1, x: 0 }}
-            viewport={{ once: true, margin: "-80px" }}
-            transition={{ duration: 0.5, ease: "easeOut" }}
-          >
-            <GlassCard className="flex flex-col items-start p-7 h-full">
+          <GlassCard className="flex h-full flex-col items-start p-7">
+            <p className="text-lg leading-relaxed text-muted">{content.about.bio}</p>
 
-              <p className="text-muted leading-relaxed text-lg">{content.about.bio}</p>
+            <ul className="mt-6 flex w-full flex-col gap-3 border-t border-rule pt-5">
+              {quickFacts.map((fact, i) => (
+                <li key={i} className="flex items-center gap-3 text-sm">
+                  <span className="flex-shrink-0 text-accent">{fact.icon}</span>
+                  <span className="text-muted">{fact.text}</span>
+                </li>
+              ))}
+            </ul>
 
-              {/* Quick facts */}
-              <div className="w-full mt-6 pt-5 border-t border-white/15 flex flex-col gap-3">
-                {quickFacts.map((fact, i) => (
-                  <motion.div
-                    key={i}
-                    className="flex items-center gap-3 text-sm"
-                    initial={{ opacity: 0, x: -12 }}
-                    whileInView={{ opacity: 1, x: 0 }}
-                    viewport={{ once: true }}
-                    transition={{ duration: 0.35, delay: 0.5 + i * 0.08, ease: "easeOut" }}
-                  >
-                    <span className="text-green-400 flex-shrink-0">{fact.icon}</span>
-                    <span className="text-muted">{fact.text}</span>
-                  </motion.div>
-                ))}
-              </div>
-
-              {/* CTA */}
-              <Link
-                href="/contact"
-                className="mt-6 inline-flex items-center gap-2 bg-gradient-to-r from-green-600 to-green-500 text-white font-medium px-6 py-3 rounded-xl shadow-sm hover:shadow-md hover:from-green-700 hover:to-green-600 active:scale-[0.97] transition-[box-shadow,transform] duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-green-400 focus-visible:ring-offset-2 focus-visible:ring-offset-black"
-              >
-                Get in Touch
-                <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 5l7 7-7 7" />
-                </svg>
-              </Link>
-            </GlassCard>
-          </motion.div>
-        </div>
-
-        <SectionDivider />
+            <Link href="/contact" className={primaryButton}>
+              Get in touch
+              <svg className="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 5l7 7-7 7" />
+              </svg>
+            </Link>
+          </GlassCard>
+        </motion.div>
 
         {/* Quote */}
-        <motion.figure
-          className="rounded-2xl border border-green-500/40 bg-black/95 backdrop-blur-sm px-6 py-10 sm:px-12 text-center"
-          initial={{ opacity: 0, y: 20 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true, margin: "-60px" }}
-          transition={{ duration: 0.5, ease: "easeOut" }}
-        >
-          <blockquote className="text-2xl md:text-3xl italic text-white font-light leading-relaxed">
+        <motion.figure className={cn(cardSurface, "mt-20 px-6 py-10 text-center sm:px-12")} {...reveal}>
+          <blockquote className="text-2xl font-light italic leading-relaxed text-ink md:text-3xl">
             &ldquo;Don&apos;t spend your time chasing butterflies, mend your garden and the butterflies will come.&rdquo;
           </blockquote>
         </motion.figure>
 
-        <SectionDivider />
-
         {/* Interests */}
-        <motion.div
-          initial={{ opacity: 0, y: 24 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true, margin: "-60px" }}
-          transition={{ duration: 0.45, ease: "easeOut" }}
-        >
-          <SectionHeading title="My Interests" className="mb-8" />
-          <div>
-            <InterestsPanel interests={content.interests} />
-          </div>
+        <motion.div className="mt-20" {...reveal}>
+          <SectionHeading title="My interests" className="mb-8" />
+          <InterestsPanel interests={content.interests} />
         </motion.div>
 
-        <SectionDivider />
-
         {/* Gallery */}
-        <motion.div
-          initial={{ opacity: 0, y: 24 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true, margin: "-60px" }}
-          transition={{ duration: 0.45, ease: "easeOut" }}
-        >
+        <motion.div className="mt-20" {...reveal}>
           <SectionHeading title="Gallery" className="mb-6" />
           <Masonry
             items={galleryItems}

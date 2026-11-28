@@ -21,8 +21,8 @@ export default function SectionHeading({ title, as: Tag = "h2", align = "left", 
       viewport={{ once: true, margin: "-40px" }}
       transition={{ duration: 0.5, ease: "easeOut" }}
     >
-      <Tag className="text-3xl sm:text-4xl font-bold text-white tracking-tight">{title}</Tag>
-      <span className="mt-3 block h-0.5 w-16 rounded-full bg-gradient-to-r from-green-600 to-green-400" aria-hidden="true" />
+      <Tag className="text-3xl sm:text-4xl font-bold text-ink tracking-tight">{title}</Tag>
+      <span className="mt-3 block h-0.5 w-16 rounded-full bg-accent" aria-hidden="true" />
     </motion.div>
   );
 }

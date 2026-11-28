@@ -1,6 +1,7 @@
 /* Hallmark · checked: 2026-11-25 · genre: atmospheric (inferred: music tech, dark animated canvas)
  * floor: 0 FAIL (was 43) · reflex: 0 (was 5) · fixed: 2b, 4, 7b, 10a, 11, 19, 26a, 29, 33, 34, 38i, 48, 54, 62, 63, 67, F16 · structural: printed (1, 42, 58, 78)
  * built: the project · redesign: polish · v2.0.0
+ * /about · redesign: polish · one reveal per section, shared panel surface, the photo's cycling gradient border and the per-item slide-ins removed
  * /experience · shape: Index-First (resume record) · genre: atmospheric · theme: brand · redesign: full · hero: Banner · nav: kept · footer: kept
  * signature: the career on one line, a dot where each role began, its span lit on hover or focus; quiet early years squeezed behind a break mark
  * paper: #050a07 / #0b1410 / #121e18 · accent: #4ade80 · display: Poppins · body: Poppins · fingerprint: Hanging|Rows full width|Hairline|Solid|Margin-aligned|None
@@ -99,12 +100,6 @@ button:disabled,
 @keyframes spin-ccw {
   from { transform: rotate(0deg); }
   to   { transform: rotate(-360deg); }
-}
-
-@keyframes gradientShift {
-  0% { background-position: 0% 50%; }
-  50% { background-position: 100% 50%; }
-  100% { background-position: 0% 50%; }
 }
 
 @media (prefers-reduced-motion: reduce) {
