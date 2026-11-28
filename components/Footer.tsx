@@ -18,62 +18,50 @@ const instagramIcon = (
 
 const linkClass =
   "rounded-sm text-muted transition-colors duration-150 hover:text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-green-400 focus-visible:ring-offset-2 focus-visible:ring-offset-black";
-const socialClass =
-  "inline-flex items-center gap-2 rounded-xl border border-rule px-4 py-2.5 text-sm text-muted transition-colors duration-150 hover:border-green-500/50 hover:bg-accent-deep hover:text-ink active:bg-accent-dark focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-green-400 focus-visible:ring-offset-2 focus-visible:ring-offset-black";
+const iconClass =
+  "flex h-10 w-10 items-center justify-center rounded-lg text-muted transition-colors duration-150 hover:bg-accent-deep hover:text-ink active:bg-accent-dark focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-green-400 focus-visible:ring-offset-2 focus-visible:ring-offset-black";
 
-/** The mast: the name set large, the pages and the ways to reach me beneath it. */
+/** One quiet band: the name, the pages, and the ways to reach me. */
 export default function Footer() {
   return (
-    <footer className="border-t border-green-500/30 bg-black">
-      <div className="mx-auto max-w-[90rem] px-6 pb-8 pt-16 sm:px-10 lg:px-16 lg:pt-20">
-        <p
-          className="min-w-0 text-[clamp(3rem,10vw,9rem)] italic leading-[0.95] text-accent-soft [overflow-wrap:break-word]"
-          style={{ fontFamily: "var(--font-playfair)" }}
-        >
-          {content.name}
-        </p>
+    <footer className="border-t border-rule bg-black">
+      <div className="mx-auto flex max-w-[90rem] flex-col gap-6 px-6 py-10 sm:px-10 md:flex-row md:items-center md:justify-between lg:px-16">
+        <div>
+          <p className="text-2xl italic leading-none text-accent-soft" style={{ fontFamily: "var(--font-playfair)" }}>
+            {content.name}
+          </p>
+          <p className="mt-2 text-sm text-subtle">© {new Date().getFullYear()}, {content.location}</p>
+        </div>
 
-        <div className="mt-10 grid gap-10 border-t border-rule pt-10 lg:grid-cols-12 lg:items-center lg:gap-8">
-          <p className="max-w-sm text-muted lg:col-span-4">{content.degreeSummary}</p>
-
-          <nav aria-label="Footer" className="lg:col-span-4">
-            <ul className="flex flex-wrap gap-x-8 gap-y-3">
-              {quickLinks.map((link) => (
-                <li key={link.href}>
-                  <Link href={link.href} className={linkClass}>
-                    {link.label}
-                  </Link>
-                </li>
-              ))}
-            </ul>
-          </nav>
-
-          <ul className="flex flex-wrap gap-3 lg:col-span-4 lg:justify-end">
-            <li>
-              <a href={`mailto:${content.email}`} aria-label="Send me an email" className={socialClass}>
-                {emailIcon}
-                Email
-              </a>
-            </li>
-            <li>
-              <a href={content.linkedin} target="_blank" rel="noopener noreferrer" aria-label="Connect on LinkedIn" className={socialClass}>
-                {linkedinIcon}
-                LinkedIn
-              </a>
-            </li>
-            <li>
-              <a href={content.instagram} target="_blank" rel="noopener noreferrer" aria-label="Follow on Instagram" className={socialClass}>
-                {instagramIcon}
-                Instagram
-              </a>
-            </li>
+        <nav aria-label="Footer">
+          <ul className="flex flex-wrap gap-x-6 gap-y-2 text-sm">
+            {quickLinks.map((link) => (
+              <li key={link.href}>
+                <Link href={link.href} className={linkClass}>
+                  {link.label}
+                </Link>
+              </li>
+            ))}
           </ul>
-        </div>
+        </nav>
 
-        <div className="mt-14 flex flex-col gap-2 text-sm text-subtle sm:flex-row sm:justify-between">
-          <p>© {new Date().getFullYear()} {content.name}</p>
-          <p>{content.location}</p>
-        </div>
+        <ul className="-ml-2.5 flex gap-1 md:ml-0 md:-mr-2.5">
+          <li>
+            <a href={`mailto:${content.email}`} aria-label="Send me an email" className={iconClass}>
+              {emailIcon}
+            </a>
+          </li>
+          <li>
+            <a href={content.linkedin} target="_blank" rel="noopener noreferrer" aria-label="Connect on LinkedIn" className={iconClass}>
+              {linkedinIcon}
+            </a>
+          </li>
+          <li>
+            <a href={content.instagram} target="_blank" rel="noopener noreferrer" aria-label="Follow on Instagram" className={iconClass}>
+              {instagramIcon}
+            </a>
+          </li>
+        </ul>
       </div>
     </footer>
   );
