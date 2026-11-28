@@ -21,7 +21,6 @@ export const content = {
     atAGlance: [
       { label: "From", value: "Dublin, CA (San Francisco Bay Area)" },
       { label: "Studying", value: "Cal Poly SLO, Business Administration + Music Minor" },
-      { label: "Grades", value: "3.88 GPA, Dean's List 9x, President's List 3x" },
       { label: "Last role", value: "Technology Consulting Intern at Protiviti" },
       { label: "Into", value: "Music, calisthenics, and spontaneous adventures" },
     ],
