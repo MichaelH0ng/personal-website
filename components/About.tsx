@@ -124,6 +124,11 @@ export default function About() {
             About me
           </h1>
           <p className="mt-6 max-w-[60ch] text-lead leading-relaxed text-muted">{content.about.bio}</p>
+          <figure className="mt-8 max-w-[60ch] border-l-2 border-accent pl-5">
+            <blockquote className="font-[family-name:var(--font-playfair)] text-xl italic leading-snug text-ink sm:text-2xl">
+              &ldquo;Don&apos;t spend your time chasing butterflies, mend your garden and the butterflies will come.&rdquo;
+            </blockquote>
+          </figure>
           <div className="mt-8 flex flex-wrap gap-3">
             <Link href="/contact" className={primaryBtn}>
               {chatIcon}
@@ -157,15 +162,8 @@ export default function About() {
         </div>
       </section>
 
-      {/* The quote, set big with no card */}
-      <motion.figure className="mx-auto my-20 max-w-4xl border-l-2 border-accent pl-6 sm:pl-10 lg:my-28" {...reveal}>
-        <blockquote className="font-[family-name:var(--font-playfair)] text-3xl italic leading-snug text-ink sm:text-4xl lg:text-5xl">
-          &ldquo;Don&apos;t spend your time chasing butterflies, mend your garden and the butterflies will come.&rdquo;
-        </blockquote>
-      </motion.figure>
-
       {/* Interests */}
-      <motion.section aria-labelledby="interests-head" className={panel} {...reveal}>
+      <motion.section aria-labelledby="interests-head" className={cn(panel, "mt-6")} {...reveal}>
         <h2 id="interests-head" className={`${sectionHead} mb-8`}>Outside of class</h2>
         <InterestsPanel interests={content.interests} />
       </motion.section>
