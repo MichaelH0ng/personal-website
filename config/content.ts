@@ -19,10 +19,10 @@ export const content = {
     bio: "My name is Michael Hong and I'm a fourth year business student at Cal Poly! I'm from Dublin, California (Bay Area) and I'd love to work in the music industry when I'm older, more specifically music technology. Most recently I interned at Protiviti in San Francisco as a technology consulting intern, and in my free time I like to go to the gym, play music, and go on spontaneous adventures!",
     /** The About page's "At a glance" list beside the photo (the old quick facts and highlights, merged). */
     atAGlance: [
-      { label: "From", value: "Dublin, CA (San Francisco Bay Area)" },
-      { label: "Studying", value: "Cal Poly SLO, Business Administration + Music Minor" },
-      { label: "Last role", value: "Technology Consulting Intern at Protiviti" },
-      { label: "Into", value: "Music, calisthenics, and spontaneous adventures" },
+      { label: "Hometown", value: "Dublin, CA (San Francisco Bay Area)" },
+      { label: "Education", value: "Cal Poly SLO, Business Administration + Music Minor" },
+      { label: "Last Role", value: "Technology Consulting Intern at Protiviti" },
+      { label: "Hobbies", value: "Music, calisthenics, and spontaneous adventures" },
     ],
     /** The 8 photos the About gallery shows first; the rest appear under "Show all". Swap file names to change them. */
     featuredPhotos: [
