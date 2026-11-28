@@ -154,7 +154,7 @@ export default function About() {
           <dl className="mt-6 divide-y divide-rule border-y border-rule">
             {content.about.atAGlance.map((f) => (
               <div key={f.label} className="grid grid-cols-[6rem_minmax(0,1fr)] gap-4 py-3 text-sm">
-                <dt className="text-subtle">{f.label}</dt>
+                <dt className="text-subtle">{f.label}:</dt>
                 <dd className="text-ink">{f.value}</dd>
               </div>
             ))}
