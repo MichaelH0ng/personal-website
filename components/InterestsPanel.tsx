@@ -4,7 +4,6 @@ import { useState } from "react";
 import Link from "next/link";
 import { motion, AnimatePresence } from "framer-motion";
 import { interestSlug } from "@/lib/slugs";
-import { cardSurface } from "@/components/GlassCard";
 import { cn } from "@/lib/utils";
 
 interface Interest {
@@ -50,9 +49,9 @@ function DetailLink({ name }: { name: string }) {
   return (
     <Link
       href={`/about/${interestSlug(name)}`}
-      className="mt-5 inline-flex items-center gap-1.5 text-sm font-medium text-accent-soft hover:text-ink rounded-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-green-400 focus-visible:ring-offset-2 focus-visible:ring-offset-black"
+      className="mt-6 inline-flex items-center gap-1.5 text-sm font-medium text-accent-soft hover:text-ink rounded-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-green-400 focus-visible:ring-offset-2 focus-visible:ring-offset-black"
     >
-      View details
+      Read the full page
       <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
         <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 5l7 7-7 7" />
       </svg>
@@ -60,102 +59,71 @@ function DetailLink({ name }: { name: string }) {
   );
 }
 
+/** The story's first sentence, shown on the closed row. */
+function hook(text: string) {
+  const first = text.split("\n\n")[0];
+  return first.split(/(?<=[.!?])\s+/)[0];
+}
+
+/** One row per interest: name and first line, opening to the whole story in place. */
 export function InterestsPanel({ interests }: { interests: Interest[] }) {
-  const [selected, setSelected] = useState(interests[0]);
-  const [expanded, setExpanded] = useState<string | null>(null);
+  const [open, setOpen] = useState<string | null>(null);
 
   return (
-    <>
-      {/* Desktop: a list on the left, the chosen interest on the right */}
-      <div className="hidden items-start gap-6 lg:grid lg:grid-cols-[220px_minmax(0,1fr)]">
-        <div className={cn(cardSurface, "flex flex-col gap-1 p-3")}>
-          {interests.map((interest) => {
-            const active = interest.name === selected.name;
-            return (
+    <ul className="divide-y divide-rule border-y border-rule">
+      {interests.map((interest) => {
+        const isOpen = open === interest.name;
+        const id = `interest-${interestSlug(interest.name)}`;
+        return (
+          <li key={interest.name}>
+            <h3>
               <button
-                key={interest.name}
-                onClick={() => setSelected(interest)}
-                aria-pressed={active}
-                className={cn(
-                  "flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-left transition-colors duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-green-400",
-                  active ? "bg-accent-dark text-ink" : "text-muted hover:bg-white/5 hover:text-ink",
-                )}
+                onClick={() => setOpen(isOpen ? null : interest.name)}
+                aria-expanded={isOpen}
+                aria-controls={id}
+                className="group grid w-full grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-x-4 gap-y-1 rounded-xl px-3 py-5 text-left transition-colors duration-150 hover:bg-paper-3 active:bg-paper-3 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-green-400 md:grid-cols-[auto_15rem_minmax(0,1fr)_auto] md:gap-x-6"
               >
-                <span className={active ? "text-accent-soft" : "text-subtle"}>
+                <span
+                  className={cn(
+                    "flex h-11 w-11 items-center justify-center rounded-xl border transition-colors duration-150",
+                    isOpen ? "border-green-400/60 bg-accent-dark text-accent-soft" : "border-rule bg-paper-2 text-accent",
+                  )}
+                >
                   <Icon name={interest.name} className="h-5 w-5" />
                 </span>
-                <span className="text-sm font-medium">{interest.name}</span>
-              </button>
-            );
-          })}
-        </div>
-
-        <div className={cn(cardSurface, "overflow-hidden")}>
-          <AnimatePresence mode="wait">
-            <motion.div
-              key={selected.name}
-              initial={{ opacity: 0, y: 10 }}
-              animate={{ opacity: 1, y: 0 }}
-              exit={{ opacity: 0, y: -10 }}
-              transition={{ duration: 0.18, ease: "easeInOut" }}
-              className="p-8"
-            >
-              <div className="mb-5 flex items-center gap-4">
-                <div className="flex h-12 w-12 flex-shrink-0 items-center justify-center rounded-xl border border-green-500/20 bg-accent-deep text-accent">
-                  <Icon name={selected.name} className="h-6 w-6" />
-                </div>
-                <h3 className="text-2xl font-bold text-ink">{selected.name}</h3>
-              </div>
-
-              <Description text={selected.description} className="leading-relaxed text-muted" />
-              <DetailLink name={selected.name} />
-            </motion.div>
-          </AnimatePresence>
-        </div>
-      </div>
-
-      {/* Mobile: accordion */}
-      <div className="flex flex-col gap-3 lg:hidden">
-        {interests.map((interest) => {
-          const open = expanded === interest.name;
-          return (
-            <div key={interest.name} className={cn(cardSurface, "overflow-hidden")}>
-              <button
-                onClick={() => setExpanded(open ? null : interest.name)}
-                aria-expanded={open}
-                aria-controls={`interest-${interestSlug(interest.name)}`}
-                className="flex w-full items-center gap-3 px-5 py-4 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-green-400"
-              >
-                <span className={open ? "text-accent-soft" : "text-subtle"}>
-                  <Icon name={interest.name} className="h-5 w-5" />
+                <span className="text-title font-semibold leading-snug text-ink">{interest.name}</span>
+                <span className="col-span-3 col-start-1 row-start-2 text-sm text-subtle line-clamp-2 md:col-span-1 md:col-start-3 md:row-start-1 md:text-base md:line-clamp-1">
+                  {isOpen ? "" : hook(interest.description)}
                 </span>
-                <span className="text-sm font-semibold text-ink">{interest.name}</span>
-                <span className={cn("ml-auto text-muted transition-transform duration-200", open && "rotate-180")}>
-                  <svg className="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
-                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 9l-7 7-7-7" />
-                  </svg>
-                </span>
+                <svg
+                  className={cn("col-start-3 row-start-1 h-5 w-5 text-subtle transition-transform duration-200 group-hover:text-ink md:col-start-4", isOpen && "rotate-180")}
+                  fill="none"
+                  stroke="currentColor"
+                  viewBox="0 0 24 24"
+                  aria-hidden="true"
+                >
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 9l-7 7-7-7" />
+                </svg>
               </button>
-              <AnimatePresence initial={false}>
-                {open && (
-                  <motion.div
-                    id={`interest-${interestSlug(interest.name)}`}
-                    initial={{ opacity: 0 }}
-                    animate={{ opacity: 1 }}
-                    exit={{ opacity: 0 }}
-                    transition={{ duration: 0.2, ease: "easeOut" }}
-                  >
-                    <div className="px-5 pb-6">
-                      <Description text={interest.description} className="text-sm leading-relaxed text-muted" />
-                      <DetailLink name={interest.name} />
-                    </div>
-                  </motion.div>
-                )}
-              </AnimatePresence>
-            </div>
-          );
-        })}
-      </div>
-    </>
+            </h3>
+            <AnimatePresence initial={false}>
+              {isOpen && (
+                <motion.div
+                  id={id}
+                  initial={{ opacity: 0 }}
+                  animate={{ opacity: 1 }}
+                  exit={{ opacity: 0 }}
+                  transition={{ duration: 0.2, ease: "easeOut" }}
+                  className="max-w-[68ch] px-3 pb-8 pt-1 md:pl-[calc(2.75rem+1.5rem+0.75rem)]"
+                >
+                  <Description text={interest.description} className="leading-relaxed text-muted" />
+                  <DetailLink name={interest.name} />
+                </motion.div>
+              )}
+            </AnimatePresence>
+          </li>
+        );
+      })}
+    </ul>
   );
 }

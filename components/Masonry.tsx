@@ -1,8 +1,8 @@
 "use client";
 
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { gsap } from "gsap";
-import { motion, AnimatePresence } from "framer-motion";
+import PhotoLightbox from "@/components/PhotoLightbox";
 import styles from "./Masonry.module.css";
 
 type MasonryItem = {
@@ -77,10 +77,9 @@ export default function Masonry({
       "(min-width:1500px)",
       "(min-width:1000px)",
       "(min-width:600px)",
-      "(min-width:400px)",
     ],
-    [5, 4, 3, 2],
-    1
+    [4, 4, 3],
+    2
   );
 
   const [containerRef, width] = useMeasure();
@@ -105,13 +104,7 @@ export default function Masonry({
   );
 
   const [lightboxImg, setLightboxImg] = useState<string | null>(null);
-
-  useEffect(() => {
-    if (!lightboxImg) return;
-    const onKey = (e: KeyboardEvent) => { if (e.key === "Escape") setLightboxImg(null); };
-    window.addEventListener("keydown", onKey);
-    return () => window.removeEventListener("keydown", onKey);
-  }, [lightboxImg]);
+  const closeLightbox = useCallback(() => setLightboxImg(null), []);
 
   const hasMounted = useRef(false);
 
@@ -230,38 +223,7 @@ export default function Masonry({
         ))}
       </div>
 
-      <AnimatePresence>
-        {lightboxImg && (
-          <motion.div
-            className="fixed inset-0 z-[200] flex items-center justify-center bg-black/90 backdrop-blur-sm p-4"
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            exit={{ opacity: 0 }}
-            transition={{ duration: 0.2 }}
-            onClick={() => setLightboxImg(null)}
-          >
-            <button
-              className="absolute top-5 right-5 text-white/70 hover:text-white transition-colors rounded-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-green-400"
-              onClick={() => setLightboxImg(null)}
-              aria-label="Close"
-            >
-              <svg className="w-8 h-8" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M6 18L18 6M6 6l12 12" />
-              </svg>
-            </button>
-            <motion.img
-              src={lightboxImg}
-              alt="Enlarged photo from the gallery"
-              className="max-w-full max-h-[90vh] rounded-xl object-contain shadow-2xl"
-              initial={{ scale: 0.92, opacity: 0 }}
-              animate={{ scale: 1, opacity: 1 }}
-              exit={{ scale: 0.92, opacity: 0 }}
-              transition={{ duration: 0.25, ease: "easeOut" }}
-              onClick={(e) => e.stopPropagation()}
-            />
-          </motion.div>
-        )}
-      </AnimatePresence>
+      <PhotoLightbox src={lightboxImg} onClose={closeLightbox} />
     </>
   );
 }

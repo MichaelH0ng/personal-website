@@ -17,12 +17,26 @@ export const content = {
 
   about: {
     bio: "My name is Michael Hong and I'm a fourth year business student at Cal Poly! I'm from Dublin, California (Bay Area) and I'd love to work in the music industry when I'm older, more specifically music technology. Most recently I interned at Protiviti in San Francisco as a technology consulting intern, and in my free time I like to go to the gym, play music, and go on spontaneous adventures!",
-    highlights: [
-      "3.88 GPA, Dean's List 9x, President's List 3x",
-      "Former Technology Consulting Intern at Protiviti",
-      "Interests in music, calisthenics, and spontaneous adventures",
+    /** The About page's "At a glance" list beside the photo (the old quick facts and highlights, merged). */
+    atAGlance: [
+      { label: "From", value: "Dublin, CA (San Francisco Bay Area)" },
+      { label: "Studying", value: "Cal Poly SLO, Business Administration + Music Minor" },
+      { label: "Grades", value: "3.88 GPA, Dean's List 9x, President's List 3x" },
+      { label: "Last role", value: "Technology Consulting Intern at Protiviti" },
+      { label: "Into", value: "Music, calisthenics, and spontaneous adventures" },
     ],
-    /** Shorter versions for the home page "A Bit About Me" section. The About page uses bio and highlights above. */
+    /** The 8 photos the About gallery shows first; the rest appear under "Show all". Swap file names to change them. */
+    featuredPhotos: [
+      "260527-APP-1078_w.jpg",
+      "IMG_0567.jpeg",
+      "IMG_2774.jpeg",
+      "DSCF3744 (1).jpeg",
+      "IMG_6181_Original.jpeg",
+      "IMG_1739.jpeg",
+      "IMG_0797.jpeg",
+      "_MG_6934.jpeg",
+    ],
+    /** Shorter versions for the home page "A Bit About Me" section. The About page uses bio and atAGlance above. */
     homeBio: "I'm a fourth year Business Administration student at Cal Poly from Dublin, California, studying Information Systems with a minor in Music. I want to build a career in music technology, and outside of class you'll find me at the gym, playing music, or on a spontaneous adventure.",
     homeHighlights: [
       "3.88 GPA, Dean's List 9x, President's List 3x",

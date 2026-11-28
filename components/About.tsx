@@ -1,14 +1,18 @@
 "use client";
 
+import { useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
-import { motion, useMotionValue, useSpring, useTransform, useReducedMotion } from "framer-motion";
+import { motion, AnimatePresence } from "framer-motion";
 import { content } from "@/config/content";
+import { cn } from "@/lib/utils";
+import { cardSurface } from "@/components/GlassCard";
 import { InterestsPanel } from "@/components/InterestsPanel";
 import Masonry from "@/components/Masonry";
-import GlassCard, { cardSurface } from "@/components/GlassCard";
-import { cn } from "@/lib/utils";
-import SectionHeading from "@/components/SectionHeading";
+import PhotoLightbox from "@/components/PhotoLightbox";
+import { chatIcon, emailIcon, linkedinIcon, primaryBtn, secondaryBtn } from "@/components/ui";
+
+const GALLERY_DIR = "/About Me Page/gallery photos/";
 
 const galleryItems = [
   { id: 1,  img: "/About Me Page/gallery photos/260527-APP-1078_w.jpg", height: 660, url: "/About Me Page/gallery photos/260527-APP-1078_w.jpg" },
@@ -39,68 +43,12 @@ const galleryItems = [
   { id: 26, img: "/About Me Page/gallery photos/_MG_6934.jpeg",          height: 600, url: "/About Me Page/gallery photos/_MG_6934.jpeg" },
 ];
 
+const featured = content.about.featuredPhotos.map((f) => GALLERY_DIR + f);
+const rest = galleryItems.filter((g) => !featured.includes(g.img));
 
-const quickFacts = [
-  {
-    icon: (
-      <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
-        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z" />
-        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 11a3 3 0 11-6 0 3 3 0 016 0z" />
-      </svg>
-    ),
-    text: "Dublin, CA (San Francisco Bay Area)",
-  },
-  {
-    icon: (
-      <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
-        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 14l9-5-9-5-9 5 9 5z" />
-        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 14l6.16-3.422a12.083 12.083 0 01.665 6.479A11.952 11.952 0 0012 20.055a11.952 11.952 0 00-6.824-2.998 12.078 12.078 0 01.665-6.479L12 14z" />
-      </svg>
-    ),
-    text: "Cal Poly SLO, Business Administration + Music Minor",
-  },
-  {
-    icon: (
-      <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
-        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 19V6l12-3v13M9 19c0 1.105-1.343 2-3 2s-3-.895-3-2 1.343-2 3-2 3 .895 3 2zm12-3c0 1.105-1.343 2-3 2s-3-.895-3-2 1.343-2 3-2 3 .895 3 2zM9 10l12-3" />
-      </svg>
-    ),
-    text: "Passionate about music technology",
-  },
-];
-
-function TiltPhoto({ reduceMotion }: { reduceMotion: boolean }) {
-  const x = useMotionValue(0);
-  const y = useMotionValue(0);
-  const rotateX = useSpring(useTransform(y, [-0.5, 0.5], [6, -6]), { stiffness: 300, damping: 30 });
-  const rotateY = useSpring(useTransform(x, [-0.5, 0.5], [-6, 6]), { stiffness: 300, damping: 30 });
-
-  const handleMouseMove = (e: React.MouseEvent<HTMLDivElement>) => {
-    if (reduceMotion) return;
-    const rect = e.currentTarget.getBoundingClientRect();
-    x.set((e.clientX - rect.left) / rect.width - 0.5);
-    y.set((e.clientY - rect.top) / rect.height - 0.5);
-  };
-
-  return (
-    <div style={{ perspective: "1000px" }} className="min-h-[280px] rounded-2xl">
-      <motion.div
-        onMouseMove={handleMouseMove}
-        onMouseLeave={() => { x.set(0); y.set(0); }}
-        style={{ rotateX, rotateY, transformStyle: "preserve-3d" }}
-        className="relative h-full min-h-[280px] overflow-hidden rounded-2xl border border-green-500/30 shadow-[var(--shadow-lift)]"
-      >
-        <Image
-          src="/about-photo.jpg"
-          alt="Michael Hong smiling outdoors"
-          fill
-          sizes="(min-width: 1024px) 480px, 100vw"
-          className="object-cover object-center"
-        />
-      </motion.div>
-    </div>
-  );
-}
+/** Same surface and padding as the Experience page panels. */
+const panel = cn(cardSurface, "px-6 py-10 sm:px-10 lg:px-14 lg:py-14");
+const sectionHead = "text-section font-bold leading-[1.05] tracking-tight text-ink";
 
 /** The one reveal each section gets: a short rise as it scrolls into view. */
 const reveal = {
@@ -110,80 +58,146 @@ const reveal = {
   transition: { duration: 0.5, ease: "easeOut" },
 } as const;
 
-const primaryButton =
-  "mt-6 inline-flex items-center gap-2 rounded-xl bg-green-500 px-5 py-3 text-sm font-semibold text-accent-ink transition-[background-color,transform] duration-200 hover:bg-green-400 active:scale-[0.97] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-green-300 focus-visible:ring-offset-2 focus-visible:ring-offset-black";
-
-export default function About() {
-  const shouldReduceMotion = useReducedMotion() ?? false;
+function Gallery() {
+  const [showAll, setShowAll] = useState(false);
+  const [lightbox, setLightbox] = useState<string | null>(null);
 
   return (
-    <section id="about" className="relative overflow-hidden py-20">
-      <div id="about-content" className="relative mx-auto max-w-5xl px-6">
+    <>
+      <ul className="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4">
+        {featured.map((src, i) => (
+          <li key={src}>
+            <button
+              onClick={() => setLightbox(src)}
+              aria-label={`Open photo ${i + 1} of ${galleryItems.length}`}
+              className="group relative block aspect-[4/5] w-full overflow-hidden rounded-xl border border-rule focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-green-400 focus-visible:ring-offset-2 focus-visible:ring-offset-black"
+            >
+              <Image
+                src={src}
+                alt=""
+                fill
+                sizes="(min-width: 1024px) 260px, 50vw"
+                className="object-cover transition-opacity duration-200 group-hover:opacity-85"
+              />
+            </button>
+          </li>
+        ))}
+      </ul>
 
-        <SectionHeading title="About me" as="h1" className="mb-12" />
+      <AnimatePresence initial={false}>
+        {showAll && (
+          <motion.div
+            id="gallery-rest"
+            className="mt-4"
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            transition={{ duration: 0.25, ease: "easeOut" }}
+          >
+            <Masonry items={rest} animateFrom="bottom" stagger={0.03} scaleOnHover={false} blurToFocus={false} />
+          </motion.div>
+        )}
+      </AnimatePresence>
 
-        {/* Photo + bio */}
-        <motion.div className="grid items-stretch gap-6 lg:grid-cols-2" {...reveal}>
-          <div className="flex flex-col gap-4">
-            <TiltPhoto reduceMotion={shouldReduceMotion} />
+      <button
+        onClick={() => setShowAll((v) => !v)}
+        aria-expanded={showAll}
+        aria-controls="gallery-rest"
+        className={cn(secondaryBtn, "mt-8")}
+      >
+        {showAll ? "Show fewer photos" : `Show all ${galleryItems.length} photos`}
+      </button>
 
-            <GlassCard className="flex-1 p-6">
-              <h2 className="mb-4 text-sm font-semibold text-accent-soft">Highlights</h2>
-              <ul className="flex list-disc flex-col gap-3 pl-5 text-sm text-muted marker:text-accent">
-                {content.about.highlights.map((item, i) => (
-                  <li key={i} className="pl-1">{item}</li>
-                ))}
-              </ul>
-            </GlassCard>
-          </div>
+      <PhotoLightbox src={lightbox} onClose={() => setLightbox(null)} />
+    </>
+  );
+}
 
-          <GlassCard className="flex h-full flex-col items-start p-7">
-            <p className="text-lg leading-relaxed text-muted">{content.about.bio}</p>
+export default function About() {
+  return (
+    <div id="about" className="mx-auto max-w-[90rem] px-6 pb-24 pt-10 sm:px-10 lg:px-16 lg:pt-14">
 
-            <ul className="mt-6 flex w-full flex-col gap-3 border-t border-rule pt-5">
-              {quickFacts.map((fact, i) => (
-                <li key={i} className="flex items-center gap-3 text-sm">
-                  <span className="flex-shrink-0 text-accent">{fact.icon}</span>
-                  <span className="text-muted">{fact.text}</span>
-                </li>
-              ))}
-            </ul>
-
-            <Link href="/contact" className={primaryButton}>
+      {/* Hero: who I am, the photo, and the facts at a glance */}
+      <section aria-labelledby="about-head" className={cn(panel, "grid gap-10 lg:grid-cols-12 lg:gap-12")}>
+        <div className="min-w-0 lg:col-span-7 lg:self-center">
+          <h1 id="about-head" className="text-display-s font-bold leading-[1.02] tracking-tight text-ink [overflow-wrap:break-word]">
+            About me
+          </h1>
+          <p className="mt-6 max-w-[60ch] text-lead leading-relaxed text-muted">{content.about.bio}</p>
+          <div className="mt-8 flex flex-wrap gap-3">
+            <Link href="/contact" className={primaryBtn}>
+              {chatIcon}
               Get in touch
-              <svg className="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 5l7 7-7 7" />
-              </svg>
             </Link>
-          </GlassCard>
-        </motion.div>
+            <Link href="/experience" className={secondaryBtn}>
+              See my experience
+            </Link>
+          </div>
+        </div>
 
-        {/* Quote */}
-        <motion.figure className={cn(cardSurface, "mt-20 px-6 py-10 text-center sm:px-12")} {...reveal}>
-          <blockquote className="text-2xl font-light italic leading-relaxed text-ink md:text-3xl">
-            &ldquo;Don&apos;t spend your time chasing butterflies, mend your garden and the butterflies will come.&rdquo;
-          </blockquote>
-        </motion.figure>
+        <div className="min-w-0 lg:col-span-5">
+          <div className="relative aspect-[4/3] overflow-hidden rounded-xl border border-green-500/30 shadow-[var(--shadow-lift)]">
+            <Image
+              src="/about-photo.jpg"
+              alt="Michael Hong smiling at a lake at sunset"
+              fill
+              priority
+              sizes="(min-width: 1024px) 440px, 100vw"
+              className="object-cover object-center"
+            />
+          </div>
+          <dl className="mt-6 divide-y divide-rule border-y border-rule">
+            {content.about.atAGlance.map((f) => (
+              <div key={f.label} className="grid grid-cols-[6rem_minmax(0,1fr)] gap-4 py-3 text-sm">
+                <dt className="text-subtle">{f.label}</dt>
+                <dd className="text-ink">{f.value}</dd>
+              </div>
+            ))}
+          </dl>
+        </div>
+      </section>
 
-        {/* Interests */}
-        <motion.div className="mt-20" {...reveal}>
-          <SectionHeading title="My interests" className="mb-8" />
-          <InterestsPanel interests={content.interests} />
-        </motion.div>
+      {/* The quote, set big with no card */}
+      <motion.figure className="mx-auto my-20 max-w-4xl border-l-2 border-accent pl-6 sm:pl-10 lg:my-28" {...reveal}>
+        <blockquote className="font-[family-name:var(--font-playfair)] text-3xl italic leading-snug text-ink sm:text-4xl lg:text-5xl">
+          &ldquo;Don&apos;t spend your time chasing butterflies, mend your garden and the butterflies will come.&rdquo;
+        </blockquote>
+      </motion.figure>
 
-        {/* Gallery */}
-        <motion.div className="mt-20" {...reveal}>
-          <SectionHeading title="Gallery" className="mb-6" />
-          <Masonry
-            items={galleryItems}
-            animateFrom="random"
-            stagger={0.045}
-            scaleOnHover
-            blurToFocus
-          />
-        </motion.div>
+      {/* Interests */}
+      <motion.section aria-labelledby="interests-head" className={panel} {...reveal}>
+        <h2 id="interests-head" className={`${sectionHead} mb-8`}>Outside of class</h2>
+        <InterestsPanel interests={content.interests} />
+      </motion.section>
 
-      </div>
-    </section>
+      {/* Gallery */}
+      <motion.section aria-labelledby="gallery-head" className={cn(panel, "mt-6")} {...reveal}>
+        <h2 id="gallery-head" className={`${sectionHead} mb-8`}>Off the clock</h2>
+        <Gallery />
+      </motion.section>
+
+      {/* Closing */}
+      <motion.section aria-labelledby="talk-head" className={cn(panel, "mt-6 flex flex-col gap-6 lg:flex-row lg:items-center lg:justify-between")} {...reveal}>
+        <div>
+          <h2 id="talk-head" className="text-title font-semibold leading-snug text-ink">Want to talk?</h2>
+          <p className="mt-2 text-muted">Email me, find me on LinkedIn, or send a message.</p>
+        </div>
+        <div className="flex flex-wrap gap-3">
+          <a href={`mailto:${content.email}`} className={primaryBtn}>
+            {emailIcon}
+            Email
+          </a>
+          <a href={content.linkedin} target="_blank" rel="noopener noreferrer" className={secondaryBtn}>
+            {linkedinIcon}
+            LinkedIn
+            <span className="sr-only"> (opens in a new tab)</span>
+          </a>
+          <Link href="/contact" className={secondaryBtn}>
+            {chatIcon}
+            Contact page
+          </Link>
+        </div>
+      </motion.section>
+    </div>
   );
 }

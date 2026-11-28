@@ -1,12 +1,14 @@
 /* Hallmark · checked: 2026-11-25 · genre: atmospheric (inferred: music tech, dark animated canvas)
  * floor: 0 FAIL (was 43) · reflex: 0 (was 5) · fixed: 2b, 4, 7b, 10a, 11, 19, 26a, 29, 33, 34, 38i, 48, 54, 62, 63, 67, F16 · structural: printed (1, 42, 58, 78)
  * built: the project · redesign: polish · v2.0.0
- * /about · redesign: polish · one reveal per section, shared panel surface, the photo's cycling gradient border and the per-item slide-ins removed
+ * /about · shape: Banner then Index (rows that open) · genre: atmospheric · theme: brand · redesign: full · hero: Banner, split (bio and actions, photo and facts at a glance) · nav: kept · footer: kept
+ * signature: the butterflies quote set big in the Playfair face on a green rule, between who I am and what I do outside of class
  * /experience · shape: Index-First (resume record) · genre: atmospheric · theme: brand · redesign: full · hero: Banner · nav: kept · footer: kept
  * signature: the career on one line, a dot where each role began, its span lit on hover or focus; quiet early years squeezed behind a break mark
  * paper: #050a07 / #0b1410 / #121e18 · accent: #4ade80 · display: Poppins · body: Poppins · fingerprint: Hanging|Rows full width|Hairline|Solid|Margin-aligned|None
 */
 /* Hallmark · dropped onClick={() => onToggle(key)}, onToggle={() => onToggle(key)}, onToggle={() => toggle(`edu-${i}`)}, onToggle={onToggle} · rewired, not removed: every Experience role row still opens and closes, now keyed by the role instead of its position, and Education links to its Full details page */
+/* Hallmark · dropped onClick={() => setExpanded(open ? null : interest.name)}, onClick={() => setSelected(interest)}, onClick={() => setLightboxImg(null)}, onMouseLeave={() => { x.set(0); y.set(0); }}, #about-content · rewired, not removed: the About interests now open as rows keyed by name (one handler for desktop and phone), the photo lightbox moved into PhotoLightbox, the photo tilt was cut with the redesign, and the about content wrapper is now the #about container */
 /* Hallmark · dropped onFocus={() => setActive(e.slug)} · rewired, not removed: focusing an Experience timeline role still lights its span, and now also remembers it for the arrow keys */
 /* Hallmark · pre-emit critique: P3 H3 E3 S4 R3 V4 · weakest: H (hero), a Banner of head, line and two actions, kept short so Education shows above the fold */
 /* Hallmark · waive 29 · the headshot halo, the photo lightbox scrim · the halo frames the one photo on the home page, the scrim holds focus on an open photo */
