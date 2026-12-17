@@ -66,9 +66,9 @@ export const content = {
       blurb: "Lead the 32-member team that represents the business college to prospective students and families.",
     },
     {
-      title: "Executive Vice-President",
-      org: "Alpha Kappa Psi Business Fraternity",
-      blurb: "Led the executive board running professional and philanthropic programs for the chapter.",
+      title: "Career Peer Advisor",
+      org: "Orfalea College of Business",
+      blurb: "Help 30+ students a month with resumes, job searches, networking, and interview prep.",
     },
   ],
 
