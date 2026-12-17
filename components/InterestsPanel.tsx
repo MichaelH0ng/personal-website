@@ -81,7 +81,7 @@ export function InterestsPanel({ interests }: { interests: Interest[] }) {
                 onClick={() => setOpen(isOpen ? null : interest.name)}
                 aria-expanded={isOpen}
                 aria-controls={id}
-                className="group grid w-full grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-x-4 gap-y-1 rounded-xl px-3 py-5 text-left transition-colors duration-150 hover:bg-paper-3 active:bg-paper-3 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-green-400 md:grid-cols-[auto_15rem_minmax(0,1fr)_auto] md:gap-x-6"
+                className="group grid w-full grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-x-4 gap-y-1 rounded-xl px-3 py-5 text-left transition-colors duration-150 hover:bg-paper-3 active:bg-paper-3 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-green-400 md:grid-cols-[auto_18rem_minmax(0,1fr)_auto] md:gap-x-6"
               >
                 <span
                   className={cn(
@@ -91,7 +91,8 @@ export function InterestsPanel({ interests }: { interests: Interest[] }) {
                 >
                   <Icon name={interest.name} className="h-5 w-5" />
                 </span>
-                <span className="text-title font-semibold leading-snug text-ink">{interest.name}</span>
+                {/* Zero-width space after "/" lets long names like "Singing/Songwriting" wrap there instead of overlapping. */}
+                <span className="min-w-0 text-title font-semibold leading-snug text-ink">{interest.name.replace(/\//g, "/\u200B")}</span>
                 <span className="col-span-3 col-start-1 row-start-2 text-sm text-subtle line-clamp-2 md:col-span-1 md:col-start-3 md:row-start-1 md:text-base md:line-clamp-1">
                   {isOpen ? "" : hook(interest.description)}
                 </span>
