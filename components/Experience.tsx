@@ -7,6 +7,7 @@ import { cn } from "@/lib/utils";
 import { groupByOrg, isCurrent, rangeDuration, rangeMonths, displayRange } from "@/lib/experience";
 import { entrySlug } from "@/lib/slugs";
 import OrgLogo from "@/components/OrgLogo";
+import Collapse from "@/components/Collapse";
 import { cardSurface } from "@/components/GlassCard";
 import ExperienceTimeline from "@/components/ExperienceTimeline";
 import { emailIcon, linkedinIcon, primaryBtn, resumeIcon, secondaryBtn } from "@/components/ui";
@@ -89,9 +90,9 @@ function SectionHead({ title, line, id }: { title: string; line?: string; id: st
 }
 
 /** The opened part of a row: the role's numbers set large, then its bullets. */
-function Details({ role, id }: { role: Role; id: string }) {
+function Details({ role }: { role: Role }) {
   return (
-    <div id={id} className="px-3 pb-8 pt-2">
+    <div className="px-3 pb-8 pt-2">
       {role.stats.length > 0 && (
         <dl className="mb-6 flex flex-wrap gap-y-4 divide-x divide-rule">
           {role.stats.map((s) => (
@@ -178,7 +179,11 @@ function RoleRow({ role, isOpen, onToggle, head, showPlace }: { role: Role; isOp
           <span className="w-5" aria-hidden="true" />
         </div>
       )}
-      {isOpen && hasDetails && <Details role={role} id={panelId} />}
+      {hasDetails && (
+        <Collapse open={isOpen} id={panelId}>
+          <Details role={role} />
+        </Collapse>
+      )}
     </>
   );
 }

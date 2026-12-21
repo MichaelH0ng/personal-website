@@ -2,9 +2,9 @@
 
 import { useState } from "react";
 import Link from "next/link";
-import { motion, AnimatePresence } from "framer-motion";
 import { interestSlug } from "@/lib/slugs";
 import { cn } from "@/lib/utils";
+import Collapse from "@/components/Collapse";
 
 interface Interest {
   name: string;
@@ -107,21 +107,12 @@ export function InterestsPanel({ interests }: { interests: Interest[] }) {
                 </svg>
               </button>
             </h3>
-            <AnimatePresence initial={false}>
-              {isOpen && (
-                <motion.div
-                  id={id}
-                  initial={{ opacity: 0 }}
-                  animate={{ opacity: 1 }}
-                  exit={{ opacity: 0 }}
-                  transition={{ duration: 0.2, ease: "easeOut" }}
-                  className="max-w-[68ch] px-3 pb-8 pt-1 md:pl-[calc(2.75rem+1.5rem+0.75rem)]"
-                >
-                  <Description text={interest.description} className="leading-relaxed text-muted" />
-                  <DetailLink name={interest.name} />
-                </motion.div>
-              )}
-            </AnimatePresence>
+            <Collapse open={isOpen} id={id}>
+              <div className="max-w-[68ch] px-3 pb-8 pt-1 md:pl-[calc(2.75rem+1.5rem+0.75rem)]">
+                <Description text={interest.description} className="leading-relaxed text-muted" />
+                <DetailLink name={interest.name} />
+              </div>
+            </Collapse>
           </li>
         );
       })}

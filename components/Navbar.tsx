@@ -3,7 +3,7 @@
 import { useState, useEffect } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { motion, AnimatePresence } from "framer-motion";
+import { motion, AnimatePresence, useReducedMotion } from "framer-motion";
 import { showProjects } from "@/config/content";
 
 const allNavLinks = [
@@ -65,6 +65,7 @@ export default function Navbar() {
   const [scrolled, setScrolled] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
   const pathname = usePathname();
+  const reduceMotion = useReducedMotion() ?? false;
 
   useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > 20);
@@ -134,8 +135,13 @@ export default function Navbar() {
                     </motion.span>
                     {link.label}
                   </Link>
+                  {/* Shared layoutId: the active underline slides over from the previous page's link. */}
                   {active && (
-                    <span className="absolute -bottom-1 left-0 right-0 h-0.5 rounded-full bg-gradient-to-r from-green-400 to-green-300" />
+                    <motion.span
+                      layoutId="nav-active-underline"
+                      className="absolute -bottom-1 left-0 right-0 h-0.5 rounded-full bg-gradient-to-r from-green-400 to-green-300"
+                      transition={reduceMotion ? { duration: 0 } : { type: "spring", stiffness: 380, damping: 32 }}
+                    />
                   )}
                   <motion.span
                     className="absolute -bottom-1 left-0 right-0 h-0.5 rounded-full bg-gradient-to-r from-green-400 to-green-300"

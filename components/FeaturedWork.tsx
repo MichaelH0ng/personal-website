@@ -4,6 +4,7 @@ import Image from "next/image";
 import { motion } from "framer-motion";
 import { content } from "@/config/content";
 import HomeSectionHeader from "@/components/HomeSectionHeader";
+import TiltCard from "@/components/TiltCard";
 
 type Tile = {
   title: string;
@@ -48,6 +49,7 @@ export default function FeaturedWork() {
             viewport={{ once: true, margin: "-40px" }}
             transition={{ duration: 0.5, delay: i * 0.06, ease: "easeOut" }}
           >
+            <TiltCard>
             <article className="relative flex flex-col h-full overflow-hidden rounded-2xl border border-green-500/30 bg-black/95 backdrop-blur-md p-4 xl:p-5">
 
               <div className="flex items-center gap-3">
@@ -69,6 +71,7 @@ export default function FeaturedWork() {
               <p className="mt-3 text-xs xl:text-sm text-muted leading-relaxed">{tile.blurb}</p>
 
             </article>
+            </TiltCard>
           </motion.div>
         ))}
       </div>

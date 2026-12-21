@@ -5,6 +5,7 @@ import { content } from "@/config/content";
 import BlurText from "@/components/BlurText";
 import GlassCard from "@/components/GlassCard";
 import SectionHeading from "@/components/SectionHeading";
+import CopyButton from "@/components/CopyButton";
 
 const icons = {
   email: (
@@ -99,32 +100,46 @@ export default function Contact() {
           </motion.div>
 
           <div className="flex flex-col gap-4">
-            {contactLinks.map((link, i) => (
-              <motion.a
-                key={link.label}
-                href={link.href}
-                {...(link.external ? { target: "_blank", rel: "noopener noreferrer" } : {})}
-                className="flex items-center gap-5 group rounded-2xl border border-green-500/30 bg-black/95 backdrop-blur-md px-6 py-5 transition-colors hover:border-green-400/60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-green-400 focus-visible:ring-offset-2 focus-visible:ring-offset-black"
-                initial={{ opacity: 0, x: 32 }}
-                animate={{ opacity: 1, x: 0 }}
-                transition={{ duration: 0.5, delay: 0.2 + i * 0.12 }}
-                whileHover={shouldReduceMotion ? undefined : { y: -4 }}
-              >
-                <div className="w-14 h-14 rounded-xl bg-green-600 flex items-center justify-center text-white flex-shrink-0">
-                  {link.icon}
-                </div>
-                <div className="flex-1 min-w-0">
-                  <p className="text-sm text-green-300 mb-0.5 font-medium">{link.label}</p>
-                  <p className="text-white group-hover:text-green-300 transition-colors font-semibold text-sm sm:text-base [overflow-wrap:anywhere]">
-                    {link.value}
-                  </p>
-                </div>
-                {link.external && <span className="sr-only">(opens in a new tab)</span>}
-                <svg className="w-5 h-5 text-muted group-hover:text-green-300 transition-colors flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 5l7 7-7 7" />
-                </svg>
-              </motion.a>
-            ))}
+            {contactLinks.map((link, i) => {
+              const isEmail = link.label === "Email";
+              return (
+                // The whole card is clickable via the link's stretched ::after; the email copy button sits above it (z-10).
+                <motion.div
+                  key={link.label}
+                  className="relative flex items-center gap-5 group rounded-2xl border border-green-500/30 bg-black/95 backdrop-blur-md px-6 py-5 transition-colors hover:border-green-400/60 has-[a:focus-visible]:ring-2 has-[a:focus-visible]:ring-green-400 has-[a:focus-visible]:ring-offset-2 has-[a:focus-visible]:ring-offset-black"
+                  initial={{ opacity: 0, x: 32 }}
+                  animate={{ opacity: 1, x: 0 }}
+                  transition={{ duration: 0.5, delay: 0.2 + i * 0.12 }}
+                  whileHover={shouldReduceMotion ? undefined : { y: -4 }}
+                >
+                  <div className="w-14 h-14 rounded-xl bg-green-600 flex items-center justify-center text-white flex-shrink-0">
+                    {link.icon}
+                  </div>
+                  <div className="flex-1 min-w-0">
+                    <p className="text-sm text-green-300 mb-0.5 font-medium">{link.label}</p>
+                    <a
+                      href={link.href}
+                      {...(link.external ? { target: "_blank", rel: "noopener noreferrer" } : {})}
+                      className="block text-white group-hover:text-green-300 transition-colors font-semibold text-sm sm:text-base [overflow-wrap:anywhere] focus-visible:outline-none after:absolute after:inset-0 after:rounded-2xl after:content-['']"
+                    >
+                      {link.value}
+                      {link.external && <span className="sr-only"> (opens in a new tab)</span>}
+                    </a>
+                  </div>
+                  {isEmail ? (
+                    <CopyButton
+                      text={content.email}
+                      ariaLabel="Copy email address"
+                      className="relative z-10 -mr-2 flex h-10 w-10 flex-shrink-0 items-center justify-center rounded-lg text-muted transition-colors hover:bg-green-500/10 hover:text-green-300 active:scale-[0.94] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-green-400"
+                    />
+                  ) : (
+                    <svg className="w-5 h-5 text-muted group-hover:text-green-300 transition-colors flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 5l7 7-7 7" />
+                    </svg>
+                  )}
+                </motion.div>
+              );
+            })}
           </div>
 
         </div>
