@@ -6,8 +6,6 @@ import { useState, useEffect } from "react";
 import { content } from "@/config/content";
 import GlassCard from "@/components/GlassCard";
 import FeaturedWork from "@/components/FeaturedWork";
-import CopyButton from "@/components/CopyButton";
-import { cn } from "@/lib/utils";
 
 /** Types the name in as a flourish. The full name is always in the DOM for screen readers and no-JS. */
 function TypewriterName({ text, reduceMotion }: { text: string; reduceMotion: boolean }) {
@@ -165,7 +163,6 @@ export default function Home() {
                   </svg>
                   LinkedIn
                 </a>
-                <CopyButton text={content.email} label="Copy email" className={cn(primaryBtn, "min-w-[9.5rem] justify-center")} />
               </div>
             </GlassCard>
           </motion.section>
