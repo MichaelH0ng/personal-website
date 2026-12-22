@@ -1,20 +1,24 @@
 "use client";
 
+import Link from "next/link";
 import { motion } from "framer-motion";
 import { content } from "@/config/content";
-import ShinyText from "@/components/ShinyText";
+import { cn } from "@/lib/utils";
+import { cardSurface } from "@/components/GlassCard";
+import { chatIcon, emailIcon, primaryBtn, secondaryBtn } from "@/components/ui";
+import BuildsShowcase from "@/components/BuildsShowcase";
 import AudioPlayer from "@/components/AudioPlayer";
 
-function EmbedPlaceholder() {
-  return (
-    <div className="flex flex-col items-center justify-center gap-2 h-40 rounded-xl border border-dashed border-green-500/30 text-gray-500">
-      <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
-        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M9 19V6l12-3v13M9 19c0 1.105-1.343 2-3 2s-3-.895-3-2 1.343-2 3-2 3 .895 3 2zm12-3c0 1.105-1.343 2-3 2s-3-.895-3-2 1.343-2 3-2 3 .895 3 2zM9 10l12-3" />
-      </svg>
-      <span className="text-xs italic">Add an audio file, or a Spotify / SoundCloud / YouTube embed, here</span>
-    </div>
-  );
-}
+/** Same surface and padding as the About and Experience panels. */
+const panel = cn(cardSurface, "px-6 py-8 sm:px-8 lg:px-10 lg:py-10");
+const sectionHead = "text-section font-bold leading-[1.05] tracking-tight text-ink";
+
+const reveal = {
+  initial: { opacity: 0, y: 24 },
+  whileInView: { opacity: 1, y: 0 },
+  viewport: { once: true, margin: "-40px" },
+  transition: { duration: 0.5, ease: "easeOut" },
+} as const;
 
 type Project = {
   title: string;
@@ -32,9 +36,8 @@ function ProjectCard({ project, i }: { project: Project; i: number }) {
       whileInView={{ opacity: 1, y: 0 }}
       viewport={{ once: true, margin: "-40px" }}
       transition={{ duration: 0.4, delay: i * 0.07, ease: "easeOut" }}
-      whileHover={{ y: -4, boxShadow: "0 12px 32px rgba(74,222,128,0.16)" }}
     >
-      <div className="rounded-2xl border border-green-500/30 bg-black/95 backdrop-blur-md overflow-hidden">
+      <div className="rounded-xl border border-rule bg-paper-2 overflow-hidden">
         <div className="h-1 bg-gradient-to-r from-green-600 to-green-400" aria-hidden="true" />
         <div className="p-6">
           <h3 className="text-xl font-bold text-white">{project.title}</h3>
@@ -49,15 +52,11 @@ function ProjectCard({ project, i }: { project: Project; i: number }) {
               loading="lazy"
               allow="autoplay; encrypted-media"
             />
-          ) : (
-            <EmbedPlaceholder />
-          )}
+          ) : null}
 
           {project.description ? (
-            <p className="text-gray-300 leading-relaxed text-sm mt-4">{project.description}</p>
-          ) : (
-            <p className="text-gray-500 text-sm italic mt-4">No details added yet.</p>
-          )}
+            <p className="text-muted leading-relaxed text-sm mt-4">{project.description}</p>
+          ) : null}
 
           {project.link && (
             <a
@@ -79,36 +78,62 @@ function ProjectCard({ project, i }: { project: Project; i: number }) {
 }
 
 export default function Projects() {
-  return (
-    <section id="projects" className="relative pt-4 pb-24 overflow-hidden">
-      <div className="relative max-w-5xl mx-auto px-6 pt-20">
-        <motion.div
-          className="mb-4"
-          initial={{ opacity: 0, y: 20 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true, margin: "-80px" }}
-          transition={{ duration: 0.45, ease: "easeOut" }}
-        >
-          <h2 className="text-3xl font-bold"><ShinyText text="Projects" color="#ffffff" shineColor="#4ade80" speed={4} /></h2>
-          <motion.div
-            className="h-0.5 w-16 bg-gradient-to-r from-green-600 to-green-400 rounded-full mt-3"
-            initial={{ scaleX: 0 }}
-            whileInView={{ scaleX: 1 }}
-            viewport={{ once: true }}
-            style={{ originX: 0.5 }}
-            transition={{ duration: 0.5, ease: "easeOut", delay: 0.25 }}
-          />
-          <p className="text-gray-400 mt-4 max-w-2xl">
-            A look at the music I&apos;ve written, produced, and mixed.
-          </p>
-        </motion.div>
+  // Music entries stay hidden until they have a track, embed or link.
+  const tracks = content.projects.filter((p) => p.audioSrc || p.embedUrl || p.link);
 
-        <div className="grid sm:grid-cols-2 gap-6 mt-8">
-          {content.projects.map((project, i) => (
-            <ProjectCard key={project.title} project={project} i={i} />
-          ))}
+  return (
+    <div id="projects" className="mx-auto max-w-[90rem] px-6 pb-24 pt-10 sm:px-10 lg:px-16 lg:pt-14">
+
+      {/* Hero: the head and one line */}
+      <header className={cn(panel, "grid items-end gap-8 lg:grid-cols-[minmax(0,1fr)_auto]")}>
+        <div>
+          <h1 className="text-display font-bold leading-[1] tracking-tight text-ink [overflow-wrap:break-word]">Projects</h1>
+          <p className="mt-5 max-w-[48ch] text-lead leading-snug text-muted">
+            Things I&apos;ve built, from apps to marketing work.
+          </p>
         </div>
-      </div>
-    </section>
+        <div className="flex flex-wrap gap-3">
+          <Link href="/experience" className={secondaryBtn}>
+            See my experience
+          </Link>
+        </div>
+      </header>
+
+      {/* Builds */}
+      <motion.section aria-labelledby="builds-head" className={cn(panel, "mt-6")} {...reveal}>
+        <h2 id="builds-head" className={`${sectionHead} mb-6`}>Builds</h2>
+        <BuildsShowcase />
+      </motion.section>
+
+      {/* Music, only once a track is filled in */}
+      {tracks.length > 0 && (
+        <motion.section aria-labelledby="music-head" className={cn(panel, "mt-6")} {...reveal}>
+          <h2 id="music-head" className={`${sectionHead} mb-6`}>Music</h2>
+          <div className="grid gap-6 sm:grid-cols-2">
+            {tracks.map((project, i) => (
+              <ProjectCard key={project.title} project={project} i={i} />
+            ))}
+          </div>
+        </motion.section>
+      )}
+
+      {/* Closing */}
+      <motion.section aria-labelledby="talk-head" className={cn(panel, "mt-6 flex flex-col gap-6 lg:flex-row lg:items-center lg:justify-between")} {...reveal}>
+        <div>
+          <h2 id="talk-head" className="text-title font-semibold leading-snug text-ink">Want to build something together?</h2>
+          <p className="mt-2 text-muted">Email me or head to the contact page.</p>
+        </div>
+        <div className="flex flex-wrap gap-3">
+          <a href={`mailto:${content.email}`} className={primaryBtn}>
+            {emailIcon}
+            Email
+          </a>
+          <Link href="/contact" className={secondaryBtn}>
+            {chatIcon}
+            Contact page
+          </Link>
+        </div>
+      </motion.section>
+    </div>
   );
 }

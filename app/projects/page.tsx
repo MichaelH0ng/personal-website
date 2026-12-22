@@ -1,9 +1,12 @@
+import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import Projects from "@/components/Projects";
 import { showProjects } from "@/config/content";
 
+export const metadata: Metadata = { title: "Projects | Michael Hong" };
+
 export default function ProjectsPage() {
-  // Hidden until real tracks are added. Flip `showProjects` in config/content.ts to bring it back.
+  // Local only for now, see `showProjects` in config/content.ts.
   if (!showProjects) notFound();
   return <Projects />;
 }

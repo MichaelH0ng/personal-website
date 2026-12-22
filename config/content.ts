@@ -1,5 +1,5 @@
-/** Flip to true once real tracks or links are added to content.projects. Hides the Projects page from nav, footer and home while false. */
-export const showProjects = false;
+/** The Projects page only shows when running locally (npm run dev) while it is being built out. Set to true to publish it. */
+export const showProjects = process.env.NODE_ENV === "development";
 
 export const content = {
   name: "Michael Hong",
@@ -70,6 +70,13 @@ export const content = {
       org: "Orfalea College of Business",
       blurb: "Help 30+ students a month with resumes, job searches, networking, and interview prep.",
     },
+  ],
+
+  /** Projects page showcase, in the same left-to-right order as the pads in the video. */
+  builds: [
+    { name: "NorthStar", blurb: "A beginner-friendly personal finance app with bank connections and an AI assistant.", experience: null },
+    { name: "ShiftSpace", blurb: "A class team project that turns GroupMe shift coverage requests into a shared dashboard.", experience: null },
+    { name: "Tifa Gelato", blurb: "Instagram strategy and AI-assisted video production for a local dessert shop.", experience: { title: "Marketing Strategy Consulting Intern", company: "Tifa Chocolate & Gelato" } },
   ],
 
   education: [
