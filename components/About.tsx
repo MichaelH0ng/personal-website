@@ -47,7 +47,7 @@ const featured = content.about.featuredPhotos.map((f) => GALLERY_DIR + f);
 const rest = galleryItems.filter((g) => !featured.includes(g.img));
 
 /** Same surface and padding as the Experience page panels. */
-const panel = cn(cardSurface, "px-6 py-10 sm:px-10 lg:px-14 lg:py-14");
+const panel = cn(cardSurface, "px-6 py-8 sm:px-8 lg:px-10 lg:py-10");
 const sectionHead = "text-section font-bold leading-[1.05] tracking-tight text-ink";
 
 /** The one reveal each section gets: a short rise as it scrolls into view. */
@@ -164,13 +164,13 @@ export default function About() {
 
       {/* Interests */}
       <motion.section aria-labelledby="interests-head" className={cn(panel, "mt-6")} {...reveal}>
-        <h2 id="interests-head" className={`${sectionHead} mb-8`}>Hobbies</h2>
+        <h2 id="interests-head" className={`${sectionHead} mb-6`}>Hobbies</h2>
         <InterestsPanel interests={content.interests} />
       </motion.section>
 
       {/* Gallery */}
       <motion.section aria-labelledby="gallery-head" className={cn(panel, "mt-6")} {...reveal}>
-        <h2 id="gallery-head" className={`${sectionHead} mb-8`}>Off the clock</h2>
+        <h2 id="gallery-head" className={`${sectionHead} mb-6`}>Off the clock</h2>
         <Gallery />
       </motion.section>
 

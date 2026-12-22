@@ -35,7 +35,7 @@ const contactLinks = [
 ];
 
 /** Same surface and padding as the About and Experience panels. */
-const panel = cn(cardSurface, "px-6 py-10 sm:px-10 lg:px-14 lg:py-14");
+const panel = cn(cardSurface, "px-6 py-8 sm:px-8 lg:px-10 lg:py-10");
 const sectionHead = "text-section font-bold leading-[1.05] tracking-tight text-ink";
 
 const reveal = {
@@ -77,7 +77,7 @@ export default function Contact() {
       {/* Every way to reach me, beside what I'm happy to talk about */}
       <motion.section aria-labelledby="reach-head" className={cn(panel, "mt-6 grid gap-12 lg:grid-cols-12 lg:gap-8")} {...reveal}>
         <div className="min-w-0 lg:col-span-7">
-          <h2 id="reach-head" className={`${sectionHead} mb-8`}>Find me here</h2>
+          <h2 id="reach-head" className={`${sectionHead} mb-6`}>Find me here</h2>
           <ul className="divide-y divide-rule border-y border-rule">
             {contactLinks.map((link) => (
               // The whole row is clickable via the link's stretched ::after.

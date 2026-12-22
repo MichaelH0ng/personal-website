@@ -49,7 +49,7 @@ const firstYear = Math.floor(
 
 // One solid surface per section (no glass); the button styles are shared from components/ui.
 // Same surface as the home page panels; only the timeline overrides it, on purpose.
-const panel = cn(cardSurface, "px-6 py-10 sm:px-10 lg:px-14 lg:py-14");
+const panel = cn(cardSurface, "px-6 py-8 sm:px-8 lg:px-10 lg:py-10");
 const rowButton =
   "group grid w-full items-center gap-x-4 gap-y-1 rounded-xl px-3 text-left transition-colors duration-150 hover:bg-paper-3 active:bg-paper-3 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-green-400 focus-visible:ring-inset";
 
@@ -81,7 +81,7 @@ function DateLine({ dates, className }: { dates: string; className?: string }) {
 /** A section's head: one h2 at the section size and one optional line. */
 function SectionHead({ title, line, id }: { title: string; line?: string; id: string }) {
   return (
-    <div className="mb-10 lg:mb-12">
+    <div className="mb-8">
       <h2 id={id} className="text-section font-bold leading-[1.05] tracking-tight text-white [overflow-wrap:break-word]">
         {title}
       </h2>
@@ -337,7 +337,7 @@ export default function Experience() {
       </section>
 
       {/* 3. Education (Split + Figures): the degree on the left, the three numbers set large on the right */}
-      <section id="education" aria-labelledby="education-head" className={cn(panel, "mt-16 scroll-mt-28 lg:mt-28")}>
+      <section id="education" aria-labelledby="education-head" className={cn(panel, "mt-6 scroll-mt-28")}>
         <SectionHead id="education-head" title="Education" />
         <div className="grid gap-10 lg:grid-cols-12 lg:gap-8">
           <div className="lg:col-span-7">
@@ -385,7 +385,7 @@ export default function Experience() {
       </section>
 
       {/* 6. Skills beside the close: the tools, then the hero's actions once more */}
-      <section aria-labelledby="skills-head" className={cn(panel, "mt-16 grid gap-12 lg:mt-28 lg:grid-cols-12 lg:gap-8")}>
+      <section aria-labelledby="skills-head" className={cn(panel, "mt-6 grid gap-10 lg:grid-cols-12 lg:gap-8")}>
         <div className="lg:col-span-7">
           <h2 id="skills-head" className="mb-6 text-section font-bold leading-[1.05] tracking-tight text-white">Skills</h2>
           <ul className="flex flex-wrap gap-2.5">
