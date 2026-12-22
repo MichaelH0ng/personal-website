@@ -136,7 +136,7 @@ export const content = {
       title: "Career Peer Advisor",
       company: "Orfalea College of Business",
       location: "San Luis Obispo, CA",
-      dates: "Apr. 2026 – Present",
+      dates: "Mar. 2026 – Present",
       logo: "/logos/ocob.jpeg",
       photos: [] as string[],
       stats: [
