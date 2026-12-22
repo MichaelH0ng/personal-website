@@ -8,6 +8,8 @@ export const content = {
   location: "San Francisco Bay Area",
   email: "michaelhonggsq@gmail.com",
   linkedin: "https://www.linkedin.com/in/michaelhong170/",
+  /** Public Google Drive link. Uploading a new version to the same Drive file keeps this link working. */
+  resume: "https://drive.google.com/file/d/1Jym6XIhbBlKd-9QNtnSYwHT0t_yNLcy5/view",
   instagram: "https://www.instagram.com/michael.honggg/",
 
   /** Home page hero: the line shown above your name (also used on the link-preview image). */
@@ -40,7 +42,7 @@ export const content = {
     homeHighlights: [
       "3.88 GPA, Dean's List 9x, President's List 3x",
       "2025-26 All-Alpha Kappa Psi Academic Team: Team Captain",
-      "Graduating June 2027 with a B.S. in Business Administration",
+      "Graduating May 2027 with a B.S. in Business Administration",
     ],
   },
 

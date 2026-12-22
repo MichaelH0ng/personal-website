@@ -145,16 +145,24 @@ export default function ShaderBackground() {
     const gl = canvas.getContext("webgl", { antialias: false, powerPreference: "low-power" });
     if (!gl) return;
 
-    const program = initShaderProgram(gl, vsSource, fsSource);
-    if (!program) return;
+    // Everything that lives on the graphics card, rebuilt if the browser takes that memory back.
+    const setup = () => {
+      const program = initShaderProgram(gl, vsSource, fsSource);
+      if (!program) return null;
+      const positionBuffer = gl.createBuffer();
+      gl.bindBuffer(gl.ARRAY_BUFFER, positionBuffer);
+      gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 1, -1, -1, 1, 1, 1]), gl.STATIC_DRAW);
+      return {
+        program,
+        positionBuffer,
+        vertexPosition: gl.getAttribLocation(program, "aVertexPosition"),
+        resolution: gl.getUniformLocation(program, "iResolution"),
+        time: gl.getUniformLocation(program, "iTime"),
+      };
+    };
 
-    const positionBuffer = gl.createBuffer();
-    gl.bindBuffer(gl.ARRAY_BUFFER, positionBuffer);
-    gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 1, -1, -1, 1, 1, 1]), gl.STATIC_DRAW);
-
-    const vertexPosition = gl.getAttribLocation(program, "aVertexPosition");
-    const resolution = gl.getUniformLocation(program, "iResolution");
-    const time = gl.getUniformLocation(program, "iTime");
+    let scene = setup();
+    if (!scene) return;
 
     const motionQuery = window.matchMedia("(prefers-reduced-motion: reduce)");
     let reduceMotion = motionQuery.matches;
@@ -165,6 +173,8 @@ export default function ShaderBackground() {
     const pixelScale = () => (window.innerWidth < 768 ? 0.4 : 0.6);
 
     const draw = (seconds: number) => {
+      if (!scene) return;
+      const { program, positionBuffer, vertexPosition, resolution, time } = scene;
       gl.clearColor(0, 0, 0, 1);
       gl.clear(gl.COLOR_BUFFER_BIT);
       gl.useProgram(program);
@@ -182,7 +192,7 @@ export default function ShaderBackground() {
     };
 
     const start = () => {
-      if (running || reduceMotion || document.hidden) return;
+      if (running || !scene || reduceMotion || document.hidden) return;
       running = true;
       animId = requestAnimationFrame(loop);
     };
@@ -214,12 +224,19 @@ export default function ShaderBackground() {
     const onContextLost = (e: Event) => {
       e.preventDefault();
       stop();
+      scene = null;
+    };
+    const onContextRestored = () => {
+      scene = setup();
+      resizeCanvas();
+      start();
     };
 
     window.addEventListener("resize", resizeCanvas);
     document.addEventListener("visibilitychange", onVisibility);
     motionQuery.addEventListener("change", onMotionChange);
     canvas.addEventListener("webglcontextlost", onContextLost);
+    canvas.addEventListener("webglcontextrestored", onContextRestored);
 
     resizeCanvas();
     start();
@@ -230,6 +247,7 @@ export default function ShaderBackground() {
       document.removeEventListener("visibilitychange", onVisibility);
       motionQuery.removeEventListener("change", onMotionChange);
       canvas.removeEventListener("webglcontextlost", onContextLost);
+      canvas.removeEventListener("webglcontextrestored", onContextRestored);
     };
   }, []);
 

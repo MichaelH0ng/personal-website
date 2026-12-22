@@ -2,10 +2,13 @@
 
 const MONTHS = ["jan", "feb", "mar", "apr", "may", "jun", "jul", "aug", "sep", "oct", "nov", "dec"];
 
+/** The month a date falls in, as months since year 0. */
+export const monthIndex = (d: Date) => d.getFullYear() * 12 + d.getMonth();
+
 /** Months since year 0 for "Sept. 2025", "June 2026", "Present", etc. Returns null if unparseable. */
-function toMonthIndex(text: string, now: Date): number | null {
+function toMonthIndex(text: string, thisMonth: number): number | null {
   const t = text.trim();
-  if (/^present$/i.test(t)) return now.getFullYear() * 12 + now.getMonth();
+  if (/^present$/i.test(t)) return thisMonth;
   const m = t.match(/^([A-Za-z]+)\.?\s+(\d{4})$/);
   if (!m) return null;
   const month = MONTHS.indexOf(m[1].slice(0, 3).toLowerCase());
@@ -34,19 +37,19 @@ export function displayRange(dates: string): string {
 }
 
 /** Duration of a single date range like "Feb. 2026 – Aug. 2026". Empty string if it can't be parsed. */
-export function rangeDuration(dates: string, now = new Date()): string {
-  return spanDuration([dates], now);
+export function rangeDuration(dates: string, thisMonth: number): string {
+  return spanDuration([dates], thisMonth);
 }
 
 /** Duration from the earliest start to the latest end across several date ranges. */
-export function spanDuration(ranges: string[], now = new Date()): string {
+export function spanDuration(ranges: string[], thisMonth: number): string {
   let start = Infinity;
   let end = -Infinity;
   for (const r of ranges) {
     const pair = splitRange(r);
     if (!pair) return "";
-    const s = toMonthIndex(pair[0], now);
-    const e = toMonthIndex(pair[1], now);
+    const s = toMonthIndex(pair[0], thisMonth);
+    const e = toMonthIndex(pair[1], thisMonth);
     if (s === null || e === null) return "";
     start = Math.min(start, s);
     end = Math.max(end, e);
@@ -55,11 +58,11 @@ export function spanDuration(ranges: string[], now = new Date()): string {
 }
 
 /** Start and end month (months since year 0) of a range like "Feb. 2026 – Present". Null if it can't be parsed. */
-export function rangeMonths(dates: string, now = new Date()): { start: number; end: number } | null {
+export function rangeMonths(dates: string, thisMonth = monthIndex(new Date())): { start: number; end: number } | null {
   const pair = splitRange(dates);
   if (!pair) return null;
-  const start = toMonthIndex(pair[0], now);
-  const end = toMonthIndex(pair[1], now);
+  const start = toMonthIndex(pair[0], thisMonth);
+  const end = toMonthIndex(pair[1], thisMonth);
   return start === null || end === null ? null : { start, end };
 }
 

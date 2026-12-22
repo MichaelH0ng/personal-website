@@ -4,6 +4,7 @@ import "./globals.css";
 import ShaderBackground from "@/components/ShaderBackground";
 import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
+import MotionProvider from "@/components/MotionProvider";
 
 const poppins = Poppins({
   variable: "--font-poppins",
@@ -16,6 +17,9 @@ const playfairDisplay = Playfair_Display({
   subsets: ["latin"],
   weight: ["700"],
 });
+
+// Rebuild pages daily so "Present" durations, the timeline and the footer year stay current.
+export const revalidate = 86400;
 
 const siteTitle = "Michael Hong | Business & Information Systems, Cal Poly";
 const siteDescription =
@@ -61,12 +65,14 @@ export default function RootLayout({
         >
           Skip to main content
         </a>
-        <ShaderBackground />
-        <Navbar />
-        <main id="main-content" className="flex-1 pt-16 overflow-x-clip">
-          {children}
-        </main>
-        <Footer />
+        <MotionProvider>
+          <ShaderBackground />
+          <Navbar />
+          <main id="main-content" className="flex-1 pt-16 overflow-x-clip">
+            {children}
+          </main>
+          <Footer />
+        </MotionProvider>
       </body>
     </html>
   );

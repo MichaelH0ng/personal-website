@@ -25,18 +25,18 @@ type Entry = {
 const splitDates = (d: string) => d.split(/\s+[–—-]\s+/);
 
 /** Work: one entry per role. Leadership: one entry per org, spanning all its roles. */
-function buildEntries(now: Date): Entry[] {
+function buildEntries(today: number): Entry[] {
   const entries: Entry[] = [];
 
   for (const e of content.experience) {
-    const m = rangeMonths(e.dates, now);
+    const m = rangeMonths(e.dates, today);
     if (!m) continue;
     entries.push({ slug: entrySlug(e.title, e.company), org: e.company, logo: e.logo, label: e.title, dates: e.dates, kind: "work", start: m.start, end: m.end, current: isCurrent(e.dates) });
   }
 
   for (const g of groupByOrg(content.leadership, (l) => l.org)) {
     const roles = g.items
-      .map((l) => ({ ...l, m: rangeMonths(l.dates, now) }))
+      .map((l) => ({ ...l, m: rangeMonths(l.dates, today) }))
       .filter((l): l is typeof l & { m: { start: number; end: number } } => l.m !== null);
     if (roles.length === 0) continue;
     const first = roles.reduce((a, b) => (b.m.start < a.m.start ? b : a));
@@ -91,8 +91,8 @@ function place(entries: Entry[], pct: (m: number) => number): { placed: Placed[]
   return { placed, above: rowEnds.above.length, below: rowEnds.below.length };
 }
 
-/** The career on one line: a dot where each role began, its label above or below. */
-export default function ExperienceTimeline({ onSelect }: { onSelect: (slug: string) => void }) {
+/** The career on one line: a dot where each role began, its label above or below. `today` is the current month, as months since year 0. */
+export default function ExperienceTimeline({ today, onSelect }: { today: number; onSelect: (slug: string) => void }) {
   const [active, setActive] = useState<string | null>(null);
   const scroller = useRef<HTMLDivElement>(null);
   // On a narrow screen the chart scrolls sideways; start at the recent years, where most roles are.
@@ -115,9 +115,7 @@ export default function ExperienceTimeline({ onSelect }: { onSelect: (slug: stri
     el.scrollLeft = Math.max(0, target - 8);
   }, []);
 
-  const now = new Date();
-  const entries = buildEntries(now);
-  const today = now.getFullYear() * 12 + now.getMonth();
+  const entries = buildEntries(today);
   const firstYear = Math.floor(Math.min(...entries.map((e) => e.start)) / 12);
   const lastYear = Math.floor(Math.max(today, ...entries.map((e) => e.end)) / 12);
   const min = firstYear * 12;

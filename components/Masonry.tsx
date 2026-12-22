@@ -1,7 +1,9 @@
 "use client";
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import Image from "next/image";
 import { gsap } from "gsap";
+import { useReducedMotion } from "framer-motion";
 import PhotoLightbox from "@/components/PhotoLightbox";
 import styles from "./Masonry.module.css";
 
@@ -107,6 +109,7 @@ export default function Masonry({
   const closeLightbox = useCallback(() => setLightboxImg(null), []);
 
   const hasMounted = useRef(false);
+  const reduceMotion = useReducedMotion() ?? false;
 
   useEffect(() => {
     if (!grid.length) return;
@@ -115,7 +118,9 @@ export default function Masonry({
       const sel = `[data-masonry-key="${item.id}"]`;
       const pos = { x: item.x, y: item.y, width: item.w, height: item.h };
 
-      if (!hasMounted.current) {
+      if (reduceMotion) {
+        gsap.set(sel, { opacity: 1, ...pos });
+      } else if (!hasMounted.current) {
         let fromX = item.x;
         let fromY = item.y;
         const dir =
@@ -166,7 +171,7 @@ export default function Masonry({
   }, [grid]);
 
   const handleMouseEnter = (_: React.MouseEvent, item: GridItem) => {
-    if (scaleOnHover) {
+    if (scaleOnHover && !reduceMotion) {
       gsap.to(`[data-masonry-key="${item.id}"]`, {
         scale: hoverScale,
         duration: 0.35,
@@ -176,7 +181,7 @@ export default function Masonry({
   };
 
   const handleMouseLeave = (_: React.MouseEvent, item: GridItem) => {
-    if (scaleOnHover) {
+    if (scaleOnHover && !reduceMotion) {
       gsap.to(`[data-masonry-key="${item.id}"]`, {
         scale: 1,
         duration: 0.35,
@@ -210,10 +215,15 @@ export default function Masonry({
             onMouseEnter={(e) => handleMouseEnter(e, item)}
             onMouseLeave={(e) => handleMouseLeave(e, item)}
           >
-            <div
-              className={styles.img}
-              style={{ backgroundImage: `url('${item.img}')` }}
-            />
+            <div className={styles.img}>
+              <Image
+                src={item.img}
+                alt=""
+                fill
+                sizes="(min-width: 1000px) 25vw, (min-width: 600px) 33vw, 50vw"
+                className="object-cover"
+              />
+            </div>
             <div className={styles.overlay}>
               <svg className="w-6 h-6 text-white/90" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.8} d="M4 8V4m0 0h4M4 4l5 5m11-1V4m0 0h-4m4 0l-5 5M4 16v4m0 0h4m-4 0l5-5m11 5l-5-5m5 5v-4m0 4h-4" />

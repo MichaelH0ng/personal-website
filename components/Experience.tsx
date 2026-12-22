@@ -1,13 +1,13 @@
 "use client";
 
-import { useState } from "react";
+import { createContext, useContext, useEffect, useRef, useState } from "react";
 import { useReducedMotion } from "framer-motion";
 import { content } from "@/config/content";
 import { cn } from "@/lib/utils";
 import { groupByOrg, isCurrent, rangeDuration, rangeMonths, displayRange } from "@/lib/experience";
 import { entrySlug } from "@/lib/slugs";
 import OrgLogo from "@/components/OrgLogo";
-import Collapse from "@/components/Collapse";
+import Collapse, { COLLAPSE_SECONDS } from "@/components/Collapse";
 import { cardSurface } from "@/components/GlassCard";
 import ExperienceTimeline from "@/components/ExperienceTimeline";
 import RecordDeck from "@/components/RecordDeck";
@@ -67,11 +67,14 @@ function Chevron({ isOpen }: { isOpen: boolean }) {
   );
 }
 
+/** The current month, decided on the server so the built page and the browser always agree. */
+const TodayContext = createContext(0);
+
 /** "Feb. 2026 to Aug. 2026 (7 mos)". The duration depends on today's date for "Present" roles. */
 function DateLine({ dates, className }: { dates: string; className?: string }) {
-  const duration = rangeDuration(dates);
+  const duration = rangeDuration(dates, useContext(TodayContext));
   return (
-    <p className={cn("text-sm text-subtle", className)} suppressHydrationWarning>
+    <p className={cn("text-sm text-subtle", className)}>
       {displayRange(dates)}
       {duration && ` (${duration})`}
     </p>
@@ -267,25 +270,30 @@ function RoleIndex({ groups, openKey, onToggle }: { groups: { org: string; items
   );
 }
 
-export default function Experience() {
+export default function Experience({ today }: { today: number }) {
   const [openKey, setOpenKey] = useState<string | null>(null);
   const shouldReduceMotion = useReducedMotion() ?? false;
 
-  const scrollTo = (slug: string) =>
-    setTimeout(() => {
-      document.getElementById(`role-${slug}`)?.scrollIntoView({ behavior: shouldReduceMotion ? "auto" : "smooth", block: "start" });
-    }, 60);
+  const scrollTimer = useRef<ReturnType<typeof setTimeout>>(undefined);
+  useEffect(() => () => clearTimeout(scrollTimer.current), []);
+  // Wait for the previous role to finish folding shut, or the page moves under the scroll.
+  const scrollTo = (id: string) => {
+    clearTimeout(scrollTimer.current);
+    scrollTimer.current = setTimeout(() => {
+      document.getElementById(id)?.scrollIntoView({ behavior: shouldReduceMotion ? "auto" : "smooth", block: "start" });
+    }, shouldReduceMotion ? 60 : COLLAPSE_SECONDS * 1000 + 60);
+  };
 
   const toggle = (slug: string) => {
     const next = slug === openKey ? null : slug;
     setOpenKey(next);
-    if (next) scrollTo(next);
+    if (next) scrollTo(`role-${next}`);
   };
 
   // From the timeline: open the role (never close it) and bring it into view.
   const select = (slug: string) => {
     setOpenKey(slug === educationSlug ? null : slug);
-    scrollTo(slug === educationSlug ? "education" : slug);
+    scrollTo(slug === educationSlug ? "education" : `role-${slug}`);
   };
 
   const workGroups = groupByOrg(workRoles, (r) => r.org);
@@ -306,6 +314,7 @@ export default function Experience() {
     .filter((r) => r.value);
 
   return (
+    <TodayContext.Provider value={today}>
     <div id="experience" className="mx-auto max-w-[90rem] px-6 pb-24 pt-10 sm:px-10 lg:px-16 lg:pt-14">
       {/* 1. Hero (Banner): the head, one line, the two actions a recruiter wants */}
       <header className={cn(panel, "grid items-end gap-8 lg:grid-cols-[minmax(0,1fr)_auto]")}>
@@ -316,7 +325,7 @@ export default function Experience() {
           </p>
         </div>
         <div className="flex flex-wrap gap-3">
-          <a href="/MichaelHong_Resume.pdf" target="_blank" rel="noopener noreferrer" className={primaryBtn}>
+          <a href={content.resume} target="_blank" rel="noopener noreferrer" className={primaryBtn}>
             {resumeIcon}
             Resume (PDF)
             <span className="sr-only"> (opens in a new tab)</span>
@@ -336,7 +345,7 @@ export default function Experience() {
           <SectionHead id="timeline-head" title={`Where I've been since ${firstYear}`} line="Each dot is where a role began. Hover to see how long it lasted, click to open it." />
           <RecordDeck className="pointer-events-none -mt-2 mb-6 hidden w-32 shrink-0 lg:block xl:w-40" />
         </div>
-        <ExperienceTimeline onSelect={select} />
+        <ExperienceTimeline today={today} onSelect={select} />
       </section>
 
       {/* 3. Education (Split + Figures): the degree on the left, the three numbers set large on the right */}
@@ -403,7 +412,7 @@ export default function Experience() {
           <p className="text-title font-semibold leading-snug text-white">Want the one-page version?</p>
           <p className="mt-2 text-muted">Download my resume or reach out directly.</p>
           <div className="mt-6 flex flex-wrap gap-3">
-            <a href="/MichaelHong_Resume.pdf" target="_blank" rel="noopener noreferrer" className={primaryBtn}>
+            <a href={content.resume} target="_blank" rel="noopener noreferrer" className={primaryBtn}>
               {resumeIcon}
               Resume (PDF)
               <span className="sr-only"> (opens in a new tab)</span>
@@ -421,5 +430,6 @@ export default function Experience() {
         </div>
       </section>
     </div>
+    </TodayContext.Provider>
   );
 }
