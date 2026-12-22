@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import { animate, useInView, useReducedMotion } from "framer-motion";
 import { content } from "@/config/content";
 import { cn } from "@/lib/utils";
 import { displayRange, groupByOrg, isCurrent, rangeMonths } from "@/lib/experience";
@@ -139,6 +140,24 @@ export default function ExperienceTimeline({ onSelect }: { onSelect: (slug: stri
     setFocusIdx(next);
     labelRefs.current[next]?.focus();
   };
+  // The playhead: sweeps once from the left edge of view to today the first time the chart is seen.
+  // null means it isn't running, so every role is lit (also the case for reduced motion).
+  const [head, setHead] = useState<number | null>(null);
+  const seen = useInView(scroller, { once: true, amount: 0.6 });
+  const reduceMotion = useReducedMotion() ?? false;
+  const todayPct = pct(today + 0.5);
+  useEffect(() => {
+    const el = scroller.current;
+    const chart = el?.firstElementChild as HTMLElement | null;
+    if (!seen || reduceMotion || !el || !chart) return;
+    const sweep = animate((el.scrollLeft / chart.offsetWidth) * 100, todayPct, {
+      duration: 3.5,
+      ease: "linear",
+      onUpdate: setHead,
+      onComplete: () => setHead(null),
+    });
+    return () => sweep.stop();
+  }, [seen, reduceMotion, todayPct]);
   const years = Array.from({ length: lastYear - firstYear + 1 }, (_, i) => firstYear + i);
 
   const { placed, above, below } = place(entries, pct);
@@ -158,6 +177,10 @@ export default function ExperienceTimeline({ onSelect }: { onSelect: (slug: stri
           {/* The line: solid green up to today */}
           <div className="absolute inset-x-0 h-0.5 bg-rule" style={{ top: axisY - 1 }} aria-hidden="true" />
           <div className="absolute left-0 h-0.5 bg-green-500/60" style={{ top: axisY - 1, width: `${pct(today + 1)}%` }} aria-hidden="true" />
+
+          {head !== null && (
+            <div className="absolute z-20 w-0.5 -translate-x-1/2 bg-green-300 shadow-[0_0_12px_2px_var(--glow-edge)]" style={{ left: `${head}%`, top: 0, bottom: 0 }} aria-hidden="true" />
+          )}
 
           {/* The active role's full span, drawn on the line */}
           {activeEntry && (
@@ -193,6 +216,7 @@ export default function ExperienceTimeline({ onSelect }: { onSelect: (slug: stri
           <ol className="m-0 list-none p-0">
             {placed.map((e, i) => {
               const isActive = active === e.slug;
+              const ahead = head !== null && e.x > head; // the playhead hasn't reached it yet
               const labelTop = e.side === "above" ? axisY - STEM - (e.lane + 1) * LANE_H + 12 : axisY + STEM + 14 + e.lane * LANE_H;
               const stemTop = e.side === "above" ? labelTop + LANE_H - 18 : axisY + 6;
               const stemBottom = e.side === "above" ? axisY - 6 : labelTop;
@@ -208,7 +232,9 @@ export default function ExperienceTimeline({ onSelect }: { onSelect: (slug: stri
                   <span
                     className={cn(
                       "absolute h-3 w-3 -translate-x-1/2 -translate-y-1/2 rounded-full",
-                      "bg-green-400",
+                      "transition-[background-color,box-shadow] duration-300",
+                      ahead ? "bg-rule" : "bg-green-400",
+                      head !== null && !ahead && "shadow-[0_0_10px_2px_var(--glow-edge)]",
                       isActive && "ring-4 ring-green-400/30",
                     )}
                     style={{ left: `${e.x}%`, top: axisY }}
@@ -236,7 +262,8 @@ export default function ExperienceTimeline({ onSelect }: { onSelect: (slug: stri
                     onBlur={() => setActive(null)}
                     aria-label={`${e.label}, ${e.org}, ${displayRange(e.dates)}${e.current ? ", current" : ""}`}
                     className={cn(
-                      "absolute z-10 flex items-start gap-2 rounded-lg border px-2 py-1.5 transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-green-300 focus-visible:ring-offset-2 focus-visible:ring-offset-black",
+                      "absolute z-10 flex items-start gap-2 rounded-lg border px-2 py-1.5 transition-[color,background-color,border-color,opacity] duration-300 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-green-300 focus-visible:ring-offset-2 focus-visible:ring-offset-black",
+                      ahead && !isActive && "opacity-35",
                       isActive ? "border-green-400/60 bg-accent-dark" : "border-white/5 bg-black/40 hover:bg-accent-dark",
                     )}
                     style={{ left: `${e.labelLeft}%`, top: labelTop, width: LABEL_W }}

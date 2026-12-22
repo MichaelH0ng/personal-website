@@ -10,6 +10,7 @@ import OrgLogo from "@/components/OrgLogo";
 import Collapse from "@/components/Collapse";
 import { cardSurface } from "@/components/GlassCard";
 import ExperienceTimeline from "@/components/ExperienceTimeline";
+import RecordDeck from "@/components/RecordDeck";
 import { emailIcon, linkedinIcon, primaryBtn, resumeIcon, secondaryBtn } from "@/components/ui";
 
 type Stat = { value: string; label: string };
@@ -329,7 +330,8 @@ export default function Experience() {
       </header>
 
       {/* 2. The signature: every role on one timeline */}
-      <section aria-labelledby="timeline-head" className={cn(panel, "surface-depth mt-6 border-green-500/25")}>
+      <section aria-labelledby="timeline-head" className={cn(panel, "surface-depth relative mt-6 border-green-500/25")}>
+        <RecordDeck className="pointer-events-none absolute right-8 top-6 hidden w-36 lg:block xl:w-52" />
         <SectionHead id="timeline-head" title={`Where I've been since ${firstYear}`} line="Each dot is where a role began. Hover to see how long it lasted, click to open it." />
         <ExperienceTimeline onSelect={select} />
       </section>
