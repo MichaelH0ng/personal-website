@@ -331,8 +331,11 @@ export default function Experience() {
 
       {/* 2. The signature: every role on one timeline */}
       <section aria-labelledby="timeline-head" className={cn(panel, "surface-depth relative mt-6 border-green-500/25")}>
-        <RecordDeck className="pointer-events-none absolute right-8 top-6 hidden w-36 lg:block xl:w-52" />
-        <SectionHead id="timeline-head" title={`Where I've been since ${firstYear}`} line="Each dot is where a role began. Hover to see how long it lasted, click to open it." />
+        {/* The record sits beside the heading (not over the timeline), so the timeline always starts below it. */}
+        <div className="flex items-start justify-between gap-8">
+          <SectionHead id="timeline-head" title={`Where I've been since ${firstYear}`} line="Each dot is where a role began. Hover to see how long it lasted, click to open it." />
+          <RecordDeck className="pointer-events-none -mt-2 mb-6 hidden w-32 shrink-0 lg:block xl:w-40" />
+        </div>
         <ExperienceTimeline onSelect={select} />
       </section>
 
