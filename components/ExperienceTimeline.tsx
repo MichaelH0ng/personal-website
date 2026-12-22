@@ -151,7 +151,7 @@ export default function ExperienceTimeline({ onSelect }: { onSelect: (slug: stri
     const chart = el?.firstElementChild as HTMLElement | null;
     if (!seen || reduceMotion || !el || !chart) return;
     const sweep = animate((el.scrollLeft / chart.offsetWidth) * 100, todayPct, {
-      duration: 3.5,
+      duration: 1.8,
       ease: "linear",
       onUpdate: setHead,
       onComplete: () => setHead(null),
